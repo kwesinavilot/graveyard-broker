@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/*
+ * Palette from spec section 13. Contrast targets: body text on slate >= 4.5:1.
+ * Verdict colours never stand alone: every verdict also shows an icon and a word.
+ */
+:root {
+  --slate: #14171c;
+  --slate-raised: #1d2128;
+  --bone: #ece6da;
+  --bone-muted: #b5ada0;
+  --amber: #f0a43a;
+  --revive: #5fbf7f;
+  --sell: #f0a43a;
+  --archive: #9aa4b2;
+}
+
+@theme inline {
+  --color-slate: var(--slate);
+  --color-slate-raised: var(--slate-raised);
+  --color-bone: var(--bone);
+  --color-bone-muted: var(--bone-muted);
+  --color-amber: var(--amber);
+  --color-revive: var(--revive);
+  --color-sell: var(--sell);
+  --color-archive: var(--archive);
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+body {
+  background: var(--slate);
+  color: var(--bone);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* FR-20: reduced motion removes all animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

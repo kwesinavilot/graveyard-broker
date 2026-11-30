@@ -1,0 +1,15 @@
+# Local Postgres for development only. Credentials here are local defaults, not secrets.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: graveyard
+      POSTGRES_PASSWORD: graveyard
+      POSTGRES_DB: graveyard_broker
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
