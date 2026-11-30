@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { MotionToggle } from "@/components/motion-toggle";
+import { requireUser } from "@/lib/auth/session";
+import { deleteAccountAction } from "./actions";
+
+export const metadata: Metadata = { title: "Account · Graveyard Broker", robots: { index: false } };
+
+export default function AccountPage({ searchParams }: PageProps<"/account">) {
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
+      <h1 className="font-display text-3xl font-semibold">Account</h1>
+      <Suspense fallback={<p role="status" className="mt-6">Loading…</p>}>
+        <Account searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Account({ searchParams }: Pick<PageProps<"/account">, "searchParams">) {
+  const user = await requireUser("/account");
+  const sp = await searchParams;
+  return (
+    <div className="mt-6 flex flex-col gap-8">
+      <section className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5 text-sm">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+          <dt className="text-bone-muted">Name</dt>
+          <dd>{user.name}</dd>
+          <dt className="text-bone-muted">Email</dt>
+          <dd>{user.email}</dd>
+          <dt className="text-bone-muted">Scans left</dt>
+          <dd>{user.credits}</dd>
+        </dl>
+        <p className="mt-3 text-xs text-bone-muted">Your email is never shown on public listing pages or to buyers.</p>
+      </section>
+
+      <section aria-labelledby="motion-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
+        <h2 id="motion-heading" className="font-display text-xl font-semibold">
+          Motion
+        </h2>
+        <p className="mt-1 text-sm text-bone-muted">Turn off every animation on this device. Your system&apos;s reduced-motion setting is always respected too.</p>
+        <MotionToggle />
+      </section>
+
+      <section aria-labelledby="delete-heading" className="rounded-lg border border-red-400/30 bg-slate-raised p-5">
+        <h2 id="delete-heading" className="font-display text-xl font-semibold">
+          Delete my data
+        </h2>
+        <p className="mt-1 text-sm text-bone-muted">
+          Deletes your account, scans, listings (they go offline), conversations, notes and credit history. This can&apos;t be undone.
+        </p>
+        {sp.notice === "confirm" && (
+          <p role="alert" className="mt-3 text-sm text-amber">
+            Type your email exactly to confirm.
+          </p>
+        )}
+        <form action={deleteAccountAction} className="mt-4 flex flex-col gap-2">
+          <label htmlFor="confirmEmail" className="text-sm">
+            Type <span className="font-mono">{user.email}</span> to confirm
+          </label>
+          <input id="confirmEmail" name="confirmEmail" type="email" autoComplete="off" required className="rounded-md border border-bone-muted/40 bg-slate px-3 py-2 text-sm" />
+          <button type="submit" className="self-start rounded-md bg-red-400/20 px-4 py-2 text-sm font-medium text-red-200">
+            Delete everything
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}

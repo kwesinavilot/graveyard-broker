@@ -70,6 +70,7 @@ Decisions made on 29 Nov 2026 after the source spec are marked "decided 29 Nov 2
 
 1. The system SHALL show a value range (low to high) from a lookup table on score band, traction and stack, with the three factors that moved it most.
 2. The system SHALL label it "an estimate, not an appraisal" and SHALL NOT show a single number.
+3. The range SHALL be capped at $6,000, around the top of typical small-project asking prices, and the cap SHALL be listed in the assumptions.
 
 ### FR-10 Fix list (M)
 
@@ -131,7 +132,8 @@ The tracker is a kanban board the owner moves by hand. Most of a deal happens ou
 
 ### FR-18 License fix PR (C)
 
-1. The system SHALL be able to open a pull request that adds a license file.
+1. The system SHALL let the owner open a pull request that adds a license file.
+2. The system SHALL NOT request write access to the repo. It links to GitHub's new-file page prefilled with the license text, and the owner creates the branch and pull request on GitHub.
 
 ### FR-19 Scan cache (S)
 
@@ -188,7 +190,6 @@ Decided 29 Nov 2026: listing text uses the Vercel AI SDK, and a master admin cho
 
 ## Open questions
 
-- **Messaging in the cut order (FR-21).** Assumed: cut before the dashboard and checkout. The inquiry form and tracker still cover the demo without it. Not confirmed.
 - **Production domain.** Depends on the Vercel project name; needed for the production OAuth callback URLs.
 - **OSV limits and coverage.** To confirm before relying on it (spec section 7).
 - **Spec section 14** was cut off after `tech.md`; any further Kiro plan items (hooks, specs) are not captured here.

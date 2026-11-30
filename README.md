@@ -4,9 +4,18 @@ Scan an abandoned GitHub repo, get a revive/sell/archive verdict, a fix list, a 
 
 Built for Kiroween 2026 (Resurrection category).
 
-## Status
+## What it does
 
-Project skeleton plus accounts (sign up and sign in). The scan, verdict, listing, messaging and tracker features are not built yet. Requirements are in [`.kiro/specs/graveyard-broker/requirements.md`](.kiro/specs/graveyard-broker/requirements.md).
+1. **Scan.** Paste a public repo URL. The scanner downloads the repo once (one tarball) and checks committed secrets, the license, dependency manifests (npm, PyPI, Go, crates.io, Packagist, RubyGems) against registries and the [OSV](https://osv.dev) vulnerability database, the README, tests, CI and activity. Every finding links to the file and line on GitHub. Secret values are never stored.
+2. **Decide.** A rule-based engine gives a readiness score (0 to 100, capped at 59 while any Blocker remains), a verdict (Revive, Sell, Archive), a confidence level, a value range with the factors that moved it, and a fix list ordered by impact. Every report says what was and was not checked.
+3. **List.** Signed-in owners get an AI-written listing draft (or a template if no model is configured) that may only use facts from the scan. They edit it, confirm the ownership notice and publish a public listing page.
+4. **Sell.** Signed-in buyers send an inquiry, which opens an in-app message thread. The owner tracks each listing on a five-column kanban board (Drafted, Listed, Inquiry, Negotiating, Sold) with private notes.
+
+Pricing: one free scan per visitor without an account, then $10 per scan (test-mode checkout). Re-scanning an unchanged commit is free.
+
+## Stack
+
+Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Postgres with Drizzle ORM, Better Auth (email and password, GitHub, Google), Vercel AI SDK (OpenAI, Anthropic, Google, DeepSeek, Mistral, xAI, Groq), Vitest. Hosting: Vercel and Neon.
 
 ## Local setup
 
@@ -14,22 +23,31 @@ Requires Node.js 22 and Docker.
 
 ```bash
 npm install
-cp .env.example .env.local      # then fill in BETTER_AUTH_SECRET and GITHUB_TOKEN
+cp .env.example .env.local      # fill in BETTER_AUTH_SECRET, SETTINGS_ENCRYPTION_KEY, GITHUB_TOKEN
 docker compose up -d db
 npm run db:migrate
 npm run dev
 ```
 
-Sign up at `/sign-up`, then make yourself an admin:
+Sign up at `/sign-up`, then make yourself an admin and set up a model at `/admin`:
 
 ```bash
 npm run admin:promote -- you@example.com
 ```
 
-GitHub and Google sign-in appear only when their client id and secret are set in `.env.local`. The OAuth callback URLs are:
+Until a model is configured, listing drafts use a template built from scan facts.
+
+GitHub and Google sign-in appear only when their client id and secret are set. Callback URLs:
 
 - GitHub: `{BETTER_AUTH_URL}/api/auth/callback/github`
 - Google: `{BETTER_AUTH_URL}/api/auth/callback/google`
+
+## Deploying (Vercel + Neon)
+
+1. Create a Neon project and copy its **pooled** connection string.
+2. Import the repo into Vercel and set every variable from `.env.example`. `BETTER_AUTH_URL` is the production URL.
+3. Run `DATABASE_URL=<neon url> npm run db:migrate` once from your machine (and after each schema change).
+4. Promote your account with `npm run admin:promote` against the Neon URL.
 
 ## Scripts
 
@@ -38,12 +56,20 @@ GitHub and Google sign-in appear only when their client id and secret are set in
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript check |
+| `npm run typecheck` | Route types and TypeScript check |
 | `npm test` | Unit tests (Vitest, single run) |
 | `npm run db:generate` | Generate SQL migrations from `src/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations |
 | `npm run admin:promote -- <email>` | Make an existing account an admin |
 
+## Known limits
+
+- Pattern matching produces false positives and misses. Git history is not scanned.
+- Nothing in the repo is executed, so "tests present" does not mean "tests pass".
+- Messages refresh by polling every 12 seconds; there are no email notifications until an email provider is added (`src/lib/email.ts`).
+- Checkout is test mode only. No payment provider is integrated.
+- The ownership check is basic: a "verified" badge appears when the seller signed in with the GitHub account that owns the repo.
+
 ## Kiro
 
-Steering files are in `.kiro/steering/` and specs in `.kiro/specs/`. The `.kiro` folder is committed on purpose.
+Steering files are in `.kiro/steering/` and the spec (requirements and tasks) in `.kiro/specs/graveyard-broker/`. The `.kiro` folder is committed on purpose.

@@ -15,7 +15,8 @@ function createDb(): Db {
   }
   // Neon's pooled endpoint runs PgBouncer in transaction mode, which does not
   // support prepared statements. Serverless functions keep the pool small.
-  return drizzle(postgres(url, { max: 5, prepare: false }), { schema });
+  const max = Math.max(1, Number(process.env.DATABASE_POOL_MAX) || 5);
+  return drizzle(postgres(url, { max, prepare: false }), { schema });
 }
 
 function getDb(): Db {
