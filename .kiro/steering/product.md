@@ -13,6 +13,13 @@ Built for Kiroween 2026 (Resurrection category). Deadline: 4 December 2026, 22:0
 - **Owner (primary):** a developer with 3 to 30 dormant public repos and no time to evaluate them.
 - **Buyer (secondary):** a developer, agency or founder who wants an honest view of a repo's condition before paying.
 
+## Access and pricing (decided 29 Nov 2026)
+
+- A visitor gets one free scan without an account. Every scan after that costs $10 (test-mode checkout). Accounts start with 0 credits.
+- Listings, the tracker and messaging need an account. Anyone can read a listing page; buyers sign in to send an inquiry.
+- The tracker is a kanban board with one card per listing. The owner moves cards by hand; the app moves a card only on publish and on the first inquiry.
+- Negotiation happens in in-app message threads (one per buyer per listing). The app cannot see deals made elsewhere; owners record those as notes.
+
 ## What it is not
 
 - Not escrow or payments. Checkout is test mode only.
@@ -36,4 +43,4 @@ Plain and specific: "3 fixes before this can sell", not "Your code needs love". 
 
 Scan, verdict, fix list, listing draft, public listing page, inquiry form, tracker.
 
-Cut order if time runs short: stretch items, then checkout, then the dashboard.
+Cut order if time runs short: stretch items, then messaging beyond the first inquiry (assumed, not confirmed), then checkout, then the dashboard.

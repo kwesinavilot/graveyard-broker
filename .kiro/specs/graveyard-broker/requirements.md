@@ -4,7 +4,9 @@ Source: Graveyard Broker Product and Technical Spec, 28 Nov 2026. Requirement ID
 
 ## Introduction
 
-An owner pastes a public GitHub repo URL. Graveyard Broker scans it with deterministic rules, produces a verdict (Revive, Sell, Archive), a sale-readiness report and a prioritised fix list, drafts a listing, publishes a public listing page with an inquiry form, and tracks inquiries through a pipeline.
+An owner pastes a public GitHub repo URL. Graveyard Broker scans it with deterministic rules, produces a verdict (Revive, Sell, Archive), a sale-readiness report and a prioritised fix list, drafts a listing, publishes a public listing page, lets signed-in buyers message the owner, and tracks each listing on a kanban board.
+
+Decisions made on 29 Nov 2026 after the source spec are marked "decided 29 Nov 2026". They override the source spec where the two differ.
 
 ## Requirements
 
@@ -93,21 +95,29 @@ An owner pastes a public GitHub repo URL. Graveyard Broker scans it with determi
 
 **User story:** As a buyer, I want to contact the owner so that I can start a conversation.
 
-1. The form SHALL collect name, email, message and an optional offer range, validated on the server.
-2. The system SHALL use a honeypot field and a per-IP rate limit.
-3. WHEN an inquiry is accepted THEN the buyer SHALL see a confirmation and the inquiry SHALL appear in the owner's tracker.
+1. Anyone SHALL be able to read a listing page without an account.
+2. The buyer SHALL be signed in before sending an inquiry (decided 29 Nov 2026). IF the buyer is signed out THEN the form SHALL send them to sign in and return them to the listing.
+3. The form SHALL collect a message and an optional offer range, validated on the server. Name and email come from the buyer's account.
+4. The system SHALL use a honeypot field and a per-account and per-IP rate limit.
+5. WHEN an inquiry is accepted THEN the system SHALL start a message thread (FR-21), the buyer SHALL see a confirmation, and the thread SHALL appear on the listing's card in the owner's tracker.
+6. A buyer SHALL have at most one thread per listing. A second inquiry adds to the existing thread.
 
 ### FR-14 Pipeline tracker (M)
 
-1. The tracker SHALL show a board with statuses Drafted, Listed, Inquiry, Negotiating, Sold.
-2. The owner SHALL be able to move items between statuses and add notes.
-3. Inquiry data SHALL be visible only to the listing owner.
+The tracker is a kanban board the owner moves by hand. Most of a deal happens outside the app, so the app never guesses a deal's state.
 
-### FR-15 Credits (S)
+1. The tracker SHALL show one card per listing in five columns: Drafted, Listed, Inquiry, Negotiating, Sold.
+2. The owner SHALL move cards between columns by drag and drop and by a status menu on each card (keyboard-usable, FR-20).
+3. The system SHALL move a card automatically in two cases only: Drafted to Listed when the listing is published, and Listed to Inquiry when the first thread starts. The owner MAY move it back.
+4. Opening a card SHALL show its message threads and the owner's private notes. Off-platform conversations are recorded as notes; they do not get their own card.
+5. Tracker data SHALL be visible only to the listing owner.
 
-1. Each account SHALL start with 2 free analyses.
-2. WHEN credits reach zero THEN the system SHALL offer a test-mode checkout at $10 per analysis.
-3. Each credit change SHALL be recorded as a credit event.
+### FR-15 Credits and the free scan (S)
+
+1. An anonymous visitor SHALL get one free scan, with no account (decided 29 Nov 2026). The system SHALL track it per visitor (cookie) and per IP.
+2. After the free scan, every scan SHALL cost one credit, bought through a test-mode checkout at $10 each. Accounts start with 0 credits; signing up does not grant more free scans.
+3. Saving a scan to an account, creating a listing, publishing it and using the tracker SHALL require an account. A visitor who signs up after the free scan SHALL be able to keep that scan.
+4. Each credit change SHALL be recorded as a credit event.
 
 ### FR-16 Ownership notice and unpublish (M)
 
@@ -134,6 +144,36 @@ An owner pastes a public GitHub repo URL. Graveyard Broker scans it with determi
 3. Reduced-motion mode SHALL remove all animation.
 4. Icon-only controls SHALL have text alternatives.
 
+### FR-21 In-app messaging (S)
+
+Added 29 Nov 2026 to keep negotiations in the app. Buyers can still swap contact details and leave; the app makes staying easy but cannot force it.
+
+1. Each thread SHALL belong to one listing and one buyer. Only that buyer and the listing owner SHALL be able to read or post in it.
+2. New messages SHALL appear on refresh and by polling every 10 to 15 seconds while a thread is open. Realtime delivery is out of scope.
+3. The system SHALL show unread counts to both sides. Email notifications wait for an email provider.
+4. Message text SHALL be validated on the server, length-capped, rate-limited and rendered as plain text.
+5. Each thread SHALL have a report button that feeds the same takedown process as listings (FR-16).
+
+### FR-22 Accounts (M)
+
+Decided 29 Nov 2026: Better Auth with email and password, plus GitHub and Google sign-in.
+
+1. Users SHALL be able to sign up and sign in with email and password, GitHub or Google.
+2. GitHub and Google sign-in SHALL request identity only (name, email). They SHALL NOT request repo access. Spec section 11's "no OAuth" rule is about reading private repos and still holds.
+3. Each social provider SHALL be enabled only when its client id and secret are configured.
+4. Email verification SHALL be built but disabled by default (`AUTH_REQUIRE_EMAIL_VERIFICATION=false`), and SHALL be switchable on once an email provider exists.
+5. Clients SHALL NOT be able to set their own role or credits.
+6. Admin rights SHALL be granted only from the command line (`npm run admin:promote`), never from the app.
+
+### FR-23 Admin model settings (S)
+
+Decided 29 Nov 2026: listing text uses the Vercel AI SDK, and a master admin chooses the model.
+
+1. An admin-only area SHALL let the admin add and configure models from OpenAI, Anthropic, Google, DeepSeek, Mistral, xAI (Grok) and Groq.
+2. The admin SHALL choose which configured model the listing generator uses.
+3. Provider API keys SHALL never be sent to the browser or written to logs.
+4. The listing generator SHALL call the model only through one interface, so switching models needs no code change.
+
 ## Non-functional requirements
 
 - NFR-01: A scan of a repo under 500 files completes in under 60 seconds.
@@ -147,9 +187,8 @@ An owner pastes a public GitHub repo URL. Graveyard Broker scans it with determi
 
 ## Open questions
 
-- **Identity without OAuth.** FR-15 needs accounts (2 free credits each) and FR-14 needs owner-only access, but section 11 rules out OAuth. How does an owner sign in (email magic link, anonymous session, other)?
-- **Pipeline statuses.** Drafted and Listed describe a listing; Inquiry, Negotiating and Sold describe a conversation. Is the tracker board one card per listing or one per inquiry? The schema currently allows the status on both.
-- **LLM provider.** Not chosen.
-- **Hosting.** Not chosen. Affects Postgres provider and connection pooling.
+- **Where admin-entered API keys live (FR-23).** Either in the database, encrypted with a key held in an environment variable, or in environment variables with the admin only choosing the model. Not decided.
+- **Messaging in the cut order (FR-21).** Assumed: cut before the dashboard and checkout. The inquiry form and tracker still cover the demo without it. Not confirmed.
+- **Hosting.** Not chosen. Affects the Postgres provider, connection pooling and the OAuth callback URLs.
 - **OSV limits and coverage.** To confirm before relying on it (spec section 7).
 - **Spec section 14** was cut off after `tech.md`; any further Kiro plan items (hooks, specs) are not captured here.
