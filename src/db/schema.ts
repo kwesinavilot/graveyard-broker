@@ -37,6 +37,17 @@ export const pipelineStatusEnum = pgEnum("pipeline_status", [
   "sold",
 ]);
 export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
+export const reportTargetEnum = pgEnum("report_target", ["listing", "thread"]);
+export const reportStatusEnum = pgEnum("report_status", ["open", "resolved"]);
+export const aiProviderEnum = pgEnum("ai_provider", [
+  "openai",
+  "anthropic",
+  "google",
+  "deepseek",
+  "mistral",
+  "xai",
+  "groq",
+]);
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => ts("created_at").notNull().defaultNow();
@@ -122,63 +133,124 @@ export const verifications = pgTable(
 // App tables
 // ---------------------------------------------------------------------------
 
+// One row per public GitHub repo, shared by everyone who scans it.
 export const repos = pgTable("repos", {
   id: uuid("id").primaryKey().defaultRandom(),
-  // Null for the anonymous free scan.
-  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+  // Canonical lowercase "owner/name".
+  fullName: text("full_name").notNull().unique(),
   url: text("url").notNull(),
+  // GitHub's numeric id for the repo owner, used for the basic ownership check.
+  githubOwnerId: text("github_owner_id"),
   defaultBranch: text("default_branch"),
   lastCommitSha: text("last_commit_sha"),
   lastScannedAt: ts("last_scanned_at"),
 });
 
-export const scans = pgTable("scans", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  repoId: uuid("repo_id")
-    .notNull()
-    .references(() => repos.id, { onDelete: "cascade" }),
-  commitSha: text("commit_sha").notNull(),
-  reportJson: jsonb("report_json").notNull(),
-  score: integer("score").notNull(),
-  verdict: verdictEnum("verdict").notNull(),
-  confidence: confidenceEnum("confidence").notNull(),
-  valueLow: integer("value_low").notNull(),
-  valueHigh: integer("value_high").notNull(),
-  createdAt: createdAt(),
-});
+// One row per scan request. A cache hit (FR-19) copies the stored report into a
+// new row for the new viewer, so access control stays per row.
+export const scans = pgTable(
+  "scans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    repoId: uuid("repo_id")
+      .notNull()
+      .references(() => repos.id, { onDelete: "cascade" }),
+    // Owner of this scan: a signed-in user, or an anonymous visitor cookie id.
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    visitorId: text("visitor_id"),
+    commitSha: text("commit_sha").notNull(),
+    reportJson: jsonb("report_json").notNull(),
+    score: integer("score").notNull(),
+    verdict: verdictEnum("verdict").notNull(),
+    confidence: confidenceEnum("confidence").notNull(),
+    valueLow: integer("value_low").notNull(),
+    valueHigh: integer("value_high").notNull(),
+    fromCache: boolean("from_cache").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("scans_repo_commit_idx").on(t.repoId, t.commitSha),
+    index("scans_user_idx").on(t.userId),
+    index("scans_visitor_idx").on(t.visitorId),
+  ],
+);
 
-export const findings = pgTable("findings", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  scanId: uuid("scan_id")
-    .notNull()
-    .references(() => scans.id, { onDelete: "cascade" }),
-  category: findingCategoryEnum("category").notNull(),
-  severity: severityEnum("severity").notNull(),
-  path: text("path"),
-  line: integer("line"),
-  rule: text("rule").notNull(),
-  fix: text("fix").notNull(),
-  effort: effortEnum("effort").notNull(),
-});
+export const findings = pgTable(
+  "findings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scanId: uuid("scan_id")
+      .notNull()
+      .references(() => scans.id, { onDelete: "cascade" }),
+    // The finding's id inside report_json (also its evidence id for the model).
+    findingKey: text("finding_key").notNull(),
+    category: findingCategoryEnum("category").notNull(),
+    severity: severityEnum("severity").notNull(),
+    title: text("title").notNull(),
+    path: text("path"),
+    line: integer("line"),
+    rule: text("rule").notNull(),
+    fix: text("fix").notNull(),
+    effort: effortEnum("effort").notNull(),
+    // Owner ticks a fix off in the report (signature "rise" moment).
+    resolvedAt: ts("resolved_at"),
+  },
+  (t) => [index("findings_scan_idx").on(t.scanId)],
+);
 
-// One listing = one card on the owner's kanban board.
-export const listings = pgTable("listings", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  ownerId: uuid("owner_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  scanId: uuid("scan_id")
-    .notNull()
-    .references(() => scans.id, { onDelete: "cascade" }),
-  slug: text("slug").notNull().unique(),
-  title: text("title").notNull(),
-  body: text("body").notNull(),
-  priceLow: integer("price_low").notNull(),
-  priceHigh: integer("price_high").notNull(),
-  status: pipelineStatusEnum("status").notNull().default("drafted"),
-  publishedAt: ts("published_at"),
-  createdAt: createdAt(),
-});
+// One anonymous free scan per visitor cookie, per IP and per account (FR-15).
+export const freeScans = pgTable(
+  "free_scans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    visitorId: text("visitor_id").notNull(),
+    // HMAC of the IP address, never the raw IP.
+    ipHash: text("ip_hash").notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("free_scans_visitor_idx").on(t.visitorId),
+    index("free_scans_ip_idx").on(t.ipHash),
+    index("free_scans_user_idx").on(t.userId),
+  ],
+);
+
+// One listing = one card on the owner's kanban board (FR-14).
+export const listings = pgTable(
+  "listings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    scanId: uuid("scan_id")
+      .notNull()
+      .references(() => scans.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull(),
+    included: text("included").notNull(),
+    stack: text("stack").notNull(),
+    blockersNote: text("blockers_note").notNull(),
+    priceLow: integer("price_low").notNull(),
+    priceHigh: integer("price_high").notNull(),
+    status: pipelineStatusEnum("status").notNull().default("drafted"),
+    // 1 generation + up to 3 regenerations (FR-11).
+    generations: integer("generations").notNull().default(0),
+    draftSource: text("draft_source").notNull().default("template"),
+    // AI plain-language explanation per finding id, and the verdict reason text.
+    explanations: jsonb("explanations").$type<Record<string, string>>().notNull().default({}),
+    verdictReason: text("verdict_reason"),
+    ownershipConfirmedAt: ts("ownership_confirmed_at"),
+    publishedAt: ts("published_at"),
+    // Set when an admin takes the listing down after a report.
+    takenDownAt: ts("taken_down_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("listings_owner_idx").on(t.ownerId)],
+);
 
 // Owner's private notes on a card (also covers deals that happen off-platform).
 export const listingNotes = pgTable("listing_notes", {
@@ -233,4 +305,40 @@ export const creditEvents = pgTable("credit_events", {
   delta: integer("delta").notNull(),
   reason: text("reason").notNull(),
   createdAt: createdAt(),
+});
+
+// Takedown and abuse reports for listings and threads (FR-16, FR-21).
+export const reports = pgTable("reports", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  targetType: reportTargetEnum("target_type").notNull(),
+  targetId: uuid("target_id").notNull(),
+  reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+  reporterEmail: text("reporter_email"),
+  reason: text("reason").notNull(),
+  details: text("details").notNull(),
+  status: reportStatusEnum("status").notNull().default("open"),
+  createdAt: createdAt(),
+});
+
+// Fixed-window rate limit counters (NFR-06). Works across serverless instances.
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: ts("window_start").notNull(),
+  count: integer("count").notNull(),
+});
+
+// Admin-entered AI provider keys (FR-23). Encrypted with AES-256-GCM; the
+// encryption key lives only in SETTINGS_ENCRYPTION_KEY.
+export const aiProviderKeys = pgTable("ai_provider_keys", {
+  provider: aiProviderEnum("provider").primaryKey(),
+  encryptedKey: text("encrypted_key").notNull(),
+  last4: text("last4").notNull(),
+  updatedAt: updatedAt(),
+});
+
+// Small key/value store for admin settings, e.g. the active listing model.
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: updatedAt(),
 });

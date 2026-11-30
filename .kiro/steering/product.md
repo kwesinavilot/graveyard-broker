@@ -43,4 +43,4 @@ Plain and specific: "3 fixes before this can sell", not "Your code needs love". 
 
 Scan, verdict, fix list, listing draft, public listing page, inquiry form, tracker.
 
-Cut order if time runs short: stretch items, then messaging beyond the first inquiry (assumed, not confirmed), then checkout, then the dashboard.
+Decided 29 Nov 2026: build everything, nothing is cut. Every FR in the spec, including the stretch items, is in scope.

@@ -40,6 +40,46 @@ body {
   outline-offset: 2px;
 }
 
+/* Signature moment: a lantern sweeping across the file tree while scanning. */
+.lantern-track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--bone-muted) 15%, transparent);
+}
+.lantern {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, var(--amber), transparent);
+  animation: lantern-sweep 1.8s ease-in-out infinite alternate;
+}
+@keyframes lantern-sweep {
+  from { transform: translateX(-20%); }
+  to { transform: translateX(260%); }
+}
+
+/* Verdict reveal: the tombstone settles in calmly. */
+.tombstone-reveal {
+  animation: tombstone-rise 600ms ease-out both;
+}
+@keyframes tombstone-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Fix ticked off: a small rise. */
+.fix-rise {
+  animation: fix-rise 400ms ease-out both;
+}
+@keyframes fix-rise {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-4px); }
+  100% { transform: translateY(0); opacity: 0.7; }
+}
+
 /* FR-20: reduced motion removes all animation. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -49,4 +89,13 @@ body {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* FR-20: the in-app "Reduce motion" setting (account page). */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
