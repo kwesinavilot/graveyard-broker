@@ -172,7 +172,8 @@ Decided 29 Nov 2026: listing text uses the Vercel AI SDK, and a master admin cho
 1. An admin-only area SHALL let the admin add and configure models from OpenAI, Anthropic, Google, DeepSeek, Mistral, xAI (Grok) and Groq.
 2. The admin SHALL choose which configured model the listing generator uses.
 3. Provider API keys SHALL never be sent to the browser or written to logs.
-4. The listing generator SHALL call the model only through one interface, so switching models needs no code change.
+4. The admin SHALL enter provider API keys in the admin area (decided 29 Nov 2026). Keys SHALL be stored in the database encrypted with AES-256-GCM, using a key held only in an environment variable. After saving, the UI SHALL show only the last 4 characters, and the admin SHALL be able to replace or delete a key but not read it back.
+5. The listing generator SHALL call the model only through one interface, so switching models needs no code change.
 
 ## Non-functional requirements
 
@@ -187,8 +188,7 @@ Decided 29 Nov 2026: listing text uses the Vercel AI SDK, and a master admin cho
 
 ## Open questions
 
-- **Where admin-entered API keys live (FR-23).** Either in the database, encrypted with a key held in an environment variable, or in environment variables with the admin only choosing the model. Not decided.
 - **Messaging in the cut order (FR-21).** Assumed: cut before the dashboard and checkout. The inquiry form and tracker still cover the demo without it. Not confirmed.
-- **Hosting.** Not chosen. Affects the Postgres provider, connection pooling and the OAuth callback URLs.
+- **Production domain.** Depends on the Vercel project name; needed for the production OAuth callback URLs.
 - **OSV limits and coverage.** To confirm before relying on it (spec section 7).
 - **Spec section 14** was cut off after `tech.md`; any further Kiro plan items (hooks, specs) are not captured here.

@@ -7,6 +7,7 @@ inclusion: always
 ## Stack
 
 - Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4.
+- Hosting: Vercel (app) and Neon (Postgres). Use Neon's pooled connection string in `DATABASE_URL`; the driver runs with `prepare: false` for the pooler.
 - Postgres through Drizzle ORM and the `postgres` driver. Local database via `docker-compose.yml`.
 - Zod for validating input at every trust boundary (URLs, forms, model output).
 - Vitest for unit tests (`npm test`, which runs `vitest --run`).

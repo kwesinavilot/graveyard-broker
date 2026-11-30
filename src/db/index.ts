@@ -13,7 +13,9 @@ function createDb(): Db {
   if (!url) {
     throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
   }
-  return drizzle(postgres(url, { max: 10 }), { schema });
+  // Neon's pooled endpoint runs PgBouncer in transaction mode, which does not
+  // support prepared statements. Serverless functions keep the pool small.
+  return drizzle(postgres(url, { max: 5, prepare: false }), { schema });
 }
 
 function getDb(): Db {
