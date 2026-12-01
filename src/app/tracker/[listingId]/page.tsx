@@ -1,0 +1,122 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/auth/session";
+import { range, shortDate } from "@/lib/format";
+import { getOwnedListing, listNotes, PIPELINE, PIPELINE_LABELS } from "@/lib/listings";
+import { threadsForListing } from "@/lib/messaging";
+import { addNoteAction, deleteNoteAction, moveCardFormAction } from "../actions";
+
+export const metadata: Metadata = { title: "Tracker card · Graveyard Broker", robots: { index: false } };
+
+export default function CardPage({ params }: PageProps<"/tracker/[listingId]">) {
+  return (
+    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+      <Suspense fallback={<p role="status">Loading the card…</p>}>
+        <CardDetail params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "params">) {
+  const { listingId } = await params;
+  const user = await requireUser(`/tracker/${listingId}`);
+  const owned = await getOwnedListing(user.id, listingId);
+  if (!owned) notFound();
+  const { listing, stored } = owned;
+  const [notes, threads] = await Promise.all([listNotes(listingId), threadsForListing(user.id, listingId)]);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header>
+        <Link href="/tracker" className="text-sm text-bone-muted hover:text-amber">
+          ← Tracker
+        </Link>
+        <h1 className="mt-2 font-display text-3xl font-semibold">{listing.title}</h1>
+        <p className="font-mono text-xs text-bone-muted">{stored.report.repo.fullName}</p>
+        <p className="mt-2 text-sm text-bone-muted">
+          Asking {range(listing.priceLow, listing.priceHigh)} ·{" "}
+          <Link href={`/listings/${listingId}/edit`} className="text-amber underline">
+            Edit listing
+          </Link>
+          {listing.publishedAt && !listing.takenDownAt && (
+            <>
+              {" · "}
+              <Link href={`/l/${listing.slug}`} className="text-amber underline">
+                Public page
+              </Link>
+            </>
+          )}
+        </p>
+        <form action={moveCardFormAction.bind(null, listingId)} className="mt-4 flex items-center gap-2 text-sm">
+          <label htmlFor="status">Column</label>
+          <select id="status" name="status" defaultValue={listing.status} className="rounded border border-bone-muted/30 bg-slate-raised px-2 py-1">
+            {PIPELINE.map((s) => (
+              <option key={s} value={s}>
+                {PIPELINE_LABELS[s]}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="rounded border border-bone-muted/30 px-3 py-1">
+            Move
+          </button>
+        </form>
+      </header>
+
+      <section aria-labelledby="buyers-heading">
+        <h2 id="buyers-heading" className="font-display text-xl font-semibold">
+          Buyers ({threads.length})
+        </h2>
+        {threads.length === 0 ? (
+          <p className="mt-2 text-sm text-bone-muted">No inquiries yet. Buyers who use the form on your listing page appear here.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col divide-y divide-bone-muted/10 rounded-lg border border-bone-muted/15">
+            {threads.map((t) => (
+              <li key={t.id}>
+                <Link href={`/messages/${t.id}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-slate-raised">
+                  <span className="flex-1 font-medium">{t.buyerName}</span>
+                  {t.offer && <span className="text-sm text-bone-muted">Offer: {t.offer}</span>}
+                  {t.unread > 0 && <span className="rounded-full bg-amber px-2 text-xs font-semibold text-slate">{t.unread} new</span>}
+                  <span className="text-xs text-bone-muted">{shortDate(t.lastMessageAt)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="notes-heading">
+        <h2 id="notes-heading" className="font-display text-xl font-semibold">
+          Private notes
+        </h2>
+        <p className="text-sm text-bone-muted">Only you see these. Use them for calls, emails and offers that happen outside the app.</p>
+        <form action={addNoteAction.bind(null, listingId)} className="mt-3 flex flex-col gap-2">
+          <label htmlFor="note" className="sr-only">
+            New note
+          </label>
+          <textarea id="note" name="body" rows={3} maxLength={2000} required placeholder="e.g. Call with Sam on Tuesday, offered $800" className="rounded-md border border-bone-muted/40 bg-slate px-3 py-2 text-sm" />
+          <button type="submit" className="self-start rounded-md bg-amber px-4 py-2 text-sm font-medium text-slate">
+            Add note
+          </button>
+        </form>
+        <ul className="mt-4 flex flex-col gap-3">
+          {notes.map((n) => (
+            <li key={n.id} className="rounded-md border border-bone-muted/15 bg-slate-raised p-3 text-sm">
+              <p className="whitespace-pre-wrap">{n.body}</p>
+              <div className="mt-2 flex items-center justify-between text-xs text-bone-muted">
+                <span>{shortDate(n.createdAt)}</span>
+                <form action={deleteNoteAction.bind(null, listingId, n.id)}>
+                  <button type="submit" className="underline hover:text-amber">
+                    Delete note
+                  </button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

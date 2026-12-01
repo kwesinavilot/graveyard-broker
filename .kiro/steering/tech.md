@@ -21,18 +21,27 @@ Next.js 16 differs from older versions. Read the relevant guide in `node_modules
 
 ```
 src/
-  app/              routes, pages, route handlers (/api/scan, /api/inquiries)
+  app/              pages, server actions (actions.ts next to each page) and route handlers
+    api/scan/       POST, streams NDJSON scan progress
+    api/threads/    GET (poll) and POST messages
+  components/       shared UI (report view, verdict badges, header)
   db/               schema.ts (Drizzle tables, incl. Better Auth tables), index.ts (lazy server-only client)
   lib/
     auth/           Better Auth server config, client, session helpers (getCurrentUser, requireUser, requireAdmin)
-    scanner/        deterministic scan passes: fetch, classify, secrets, license, deps, hygiene, assemble
-    verdict/        pure verdict, score and value-range engine (no network)
-    llm/            model interface, prompt, output validation, template fallback
-    github/         GitHub API client and URL validation
+    github/         URL validation, API client, tarball reader
+    scanner/        pure scan passes: files, stack, secrets, license, deps, hygiene, assemble; deps-intel.ts is the only network part
+    verdict/        pure score, verdict, confidence, value range and fix order (no network)
+    llm/            provider registry, admin settings (encrypted keys), prompt and output validation, template fallback
+    scan-service.ts orchestrates a scan: entitlement, cache, pipeline, persistence, credits
+    listings.ts     listings and the kanban tracker
+    messaging.ts    inquiry threads and messages
+    sample.ts       fixture repo for /sample and the tests
 .kiro/
   steering/         these files
-  specs/            requirements, design, tasks
+  specs/            requirements and tasks
 ```
+
+Data access lives in `src/lib/*`; every function there takes the acting user's id and checks ownership itself.
 
 ## Rules
 
@@ -45,7 +54,10 @@ src/
 - Check the session in every page, server action and route handler that touches user data (`requireUser`, `requireAdmin` in `src/lib/auth/session.ts`). Never trust the client for authorization. Session reads in pages sit behind `<Suspense>` because `cacheComponents` is on.
 - Role and credits are server-only fields. Admin rights are granted only with `npm run admin:promote`.
 - Sanitize all rendered user and model text. Never use `dangerouslySetInnerHTML` for it.
-- Scan of a repo under 500 files must finish in under 60 seconds.
+- Scan of a repo under 500 files must finish in under 60 seconds. Repos are fetched as one tarball, not file by file.
+- With `cacheComponents`, `notFound()` inside a `<Suspense>` boundary streams the not-found UI with HTTP 200. Protect data by not rendering it, never by relying on the status code.
+- Server action files (`"use server"`) may export only async functions.
+- Tests: unit tests sit next to the code (`*.test.ts`). Pure modules are tested with the fixture in `src/lib/sample.ts`; model calls use `MockLanguageModelV4` from `ai/test`.
 
 ## Commands
 
