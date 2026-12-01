@@ -23,8 +23,10 @@ function safeNext(value: string | null): string {
 
 export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[] }) {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
   const [error, setError] = useState<string | null>(null);
+  const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -41,12 +43,22 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[
             name: String(form.get("name") ?? ""),
             email,
             password,
+            callbackURL: next,
           })
-        : await authClient.signIn.email({ email, password });
+        : await authClient.signIn.email({ email, password, callbackURL: next });
 
     setPending(false);
     if (result.error) {
+      if (result.error.code === "EMAIL_NOT_VERIFIED") {
+        setCheckEmail(email);
+        return;
+      }
       setError(result.error.message ?? "Something went wrong. Try again.");
+      return;
+    }
+    // With verification on, sign-up creates the account but no session.
+    if (mode === "sign-up" && !result.data?.token) {
+      setCheckEmail(email);
       return;
     }
     router.push(next);
@@ -57,6 +69,15 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[
     setError(null);
     const result = await authClient.signIn.social({ provider, callbackURL: next });
     if (result?.error) setError(result.error.message ?? "Sign-in failed. Try again.");
+  }
+
+  if (checkEmail) {
+    return (
+      <p role="status" className="rounded border border-revive/40 bg-revive/10 p-4 text-sm">
+        We sent a confirmation link to <span className="font-mono">{checkEmail}</span>. Open it to finish signing in. It
+        expires in one hour.
+      </p>
+    );
   }
 
   const inputClass =
@@ -119,6 +140,16 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[
           </p>
         )}
 
+        {mode === "sign-in" && (
+          <Link href="/forgot-password" className="self-start text-xs text-bone-muted underline hover:text-amber">
+            Forgot your password?
+          </Link>
+        )}
+        {mode === "sign-in" && params.get("reset") === "1" && (
+          <p role="status" className="text-sm text-revive">
+            Password changed. Sign in with your new password.
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-amber">
             {error}

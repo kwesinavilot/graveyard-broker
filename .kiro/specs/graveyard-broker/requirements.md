@@ -24,6 +24,8 @@ Decisions made on 29 Nov 2026 after the source spec are marked "decided 29 Nov 2
 1. WHEN a scan starts THEN the system SHALL fetch repo metadata (last push, stars, forks, languages, default branch, head commit) and the file tree through the GitHub REST API.
 2. The system SHALL skip binary files, vendored folders and files over a size cap, and SHALL cap the total number of files read.
 3. IF the cap is reached THEN the system SHALL mark the scan as sampled.
+4. The system SHALL list every file from GitHub's tree API, so file counts and committed `.env` detection cover the whole repo even when contents are sampled (updated 1 Dec 2026).
+5. The system SHALL read the most useful files first (licenses, READMEs, manifests, env and config files, CI, then code by depth), up to 10,000 files or 48 MB of text, and SHALL stop reading after 35 seconds so the scan completes inside the 60-second route limit.
 
 ### FR-03 Progress and recovery (M)
 
@@ -177,9 +179,21 @@ Decided 29 Nov 2026: listing text uses the Vercel AI SDK, and a master admin cho
 4. The admin SHALL enter provider API keys in the admin area (decided 29 Nov 2026). Keys SHALL be stored in the database encrypted with AES-256-GCM, using a key held only in an environment variable. After saving, the UI SHALL show only the last 4 characters, and the admin SHALL be able to replace or delete a key but not read it back.
 5. The listing generator SHALL call the model only through one interface, so switching models needs no code change.
 
+### FR-24 Email (S)
+
+Added 1 Dec 2026.
+
+1. The system SHALL send email through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set, and SHALL NOT fail any user action when sending fails.
+2. Users SHALL be able to reset a forgotten password by email. The link SHALL expire in one hour, work once, and sign out the user's other sessions. The request SHALL respond the same way whether or not the email has an account.
+3. WHEN `AUTH_REQUIRE_EMAIL_VERIFICATION` is true THEN new accounts SHALL confirm their email before signing in, and an unverified sign-in SHALL send a new link.
+4. The system SHALL email the listing owner about a new inquiry, and the other side of a thread about a new message, at most once per thread per side every 15 minutes, resetting when that side reads the thread.
+5. The system SHALL email admins about new reports.
+6. Notification emails SHALL include an unsubscribe link (confirm step for people, RFC 8058 one-click POST for mail clients). Users SHALL be able to switch notifications on and off on their account page. Account emails ignore this setting.
+7. Emails SHALL escape all user text and SHALL NOT include the other party's email address.
+
 ## Non-functional requirements
 
-- NFR-01: A scan of a repo under 500 files completes in under 60 seconds.
+- NFR-01: A scan of a repo under 500 files completes in under 60 seconds. Larger repos also complete inside 60 seconds, sampled if needed.
 - NFR-02: No secret value is ever stored, logged or sent to the model.
 - NFR-03: All AI output cites scan evidence or is omitted.
 - NFR-04: Repo URLs are validated before any outbound request (SSRF).

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MotionToggle } from "@/components/motion-toggle";
 import { requireUser } from "@/lib/auth/session";
-import { deleteAccountAction } from "./actions";
+import { emailConfigured } from "@/lib/email";
+import { deleteAccountAction, setNotificationsAction } from "./actions";
 
 export const metadata: Metadata = { title: "Account · Graveyard Broker", robots: { index: false } };
 
@@ -32,6 +33,27 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
           <dd>{user.credits}</dd>
         </dl>
         <p className="mt-3 text-xs text-bone-muted">Your email is never shown on public listing pages or to buyers.</p>
+      </section>
+
+      <section aria-labelledby="email-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
+        <h2 id="email-heading" className="font-display text-xl font-semibold">
+          Email notifications
+        </h2>
+        <p className="mt-1 text-sm text-bone-muted">
+          Emails about new inquiries and messages{user.role === "admin" ? ", and new reports" : ""}. At most one per conversation every 15
+          minutes. Account emails, like password resets, are always sent.
+        </p>
+        {(sp.notice === "notify-on" || sp.notice === "notify-off") && (
+          <p role="status" className="mt-2 text-sm text-revive">
+            Saved.
+          </p>
+        )}
+        <form action={setNotificationsAction.bind(null, !user.emailNotifications)} className="mt-3">
+          <button type="submit" role="switch" aria-checked={user.emailNotifications} className="rounded border border-bone-muted/30 px-3 py-2 text-sm">
+            Notification emails: {user.emailNotifications ? "On" : "Off"}
+          </button>
+        </form>
+        {!emailConfigured() && <p className="mt-2 text-xs text-amber">Email isn&apos;t set up on this deployment yet, so nothing is sent.</p>}
       </section>
 
       <section aria-labelledby="motion-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">

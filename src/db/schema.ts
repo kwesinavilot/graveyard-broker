@@ -72,6 +72,8 @@ export const users = pgTable("users", {
   // The one free scan is for anonymous visitors, so accounts start at 0 credits.
   credits: integer("credits").notNull().default(0),
   role: userRoleEnum("role").notNull().default("user"),
+  // Email for new inquiries, messages and (admins) reports. Account emails ignore it.
+  emailNotifications: boolean("email_notifications").notNull().default(true),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -276,6 +278,10 @@ export const threads = pgTable(
     offer: text("offer"),
     createdAt: createdAt(),
     lastMessageAt: ts("last_message_at").notNull().defaultNow(),
+    // Last notification email per side. Throttles emails to one per 15 minutes;
+    // reset when that side reads the thread.
+    ownerNotifiedAt: ts("owner_notified_at"),
+    buyerNotifiedAt: ts("buyer_notified_at"),
   },
   (t) => [uniqueIndex("threads_listing_buyer_uq").on(t.listingId, t.buyerId)],
 );

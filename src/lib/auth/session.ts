@@ -14,6 +14,7 @@ export interface CurrentUser {
   email: string;
   role: "user" | "admin";
   credits: number;
+  emailNotifications: boolean;
 }
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -26,6 +27,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     email: u.email,
     role: u.role === "admin" ? "admin" : "user",
     credits: typeof u.credits === "number" ? u.credits : 0,
+    emailNotifications: u.emailNotifications !== false,
   };
 }
 

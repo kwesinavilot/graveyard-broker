@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { listings, messages, threads, users } from "@/db/schema";
+import { notifyThread, resetThreadNotification } from "./notifications";
 
 // In-app messaging (FR-13, FR-21). Only the thread's buyer and the listing's
 // owner can read or post. Text is stored as typed and rendered as plain text.
@@ -33,6 +34,7 @@ export async function startInquiry(buyerId: string, listingId: string, body: str
     }
     return thread.id;
   });
+  notifyThread({ threadId, senderId: buyerId, body, inquiry: true, offer });
   return { ok: true, threadId };
 }
 
@@ -65,10 +67,13 @@ export async function listMessages(userId: string, threadId: string, after?: Dat
     .orderBy(asc(messages.createdAt))
     .limit(500);
   // Reading a thread marks the other side's messages as read.
-  await db
+  const marked = await db
     .update(messages)
     .set({ readAt: new Date() })
-    .where(and(eq(messages.threadId, threadId), ne(messages.senderId, userId), isNull(messages.readAt)));
+    .where(and(eq(messages.threadId, threadId), ne(messages.senderId, userId), isNull(messages.readAt)))
+    .returning({ id: messages.id });
+  // Caught up: the next new message may email this side straight away.
+  if (marked.length > 0) await resetThreadNotification(threadId, row.listing.ownerId === userId ? "owner" : "buyer");
   return rows;
 }
 
@@ -78,6 +83,7 @@ export async function postMessage(userId: string, threadId: string, body: string
   if (row.listing.takenDownAt) return null;
   const [msg] = await db.insert(messages).values({ threadId, senderId: userId, body }).returning();
   await db.update(threads).set({ lastMessageAt: new Date() }).where(eq(threads.id, threadId));
+  notifyThread({ threadId, senderId: userId, body, inquiry: false });
   return msg;
 }
 

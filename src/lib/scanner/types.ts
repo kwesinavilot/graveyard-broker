@@ -69,8 +69,11 @@ export interface RepoSnapshot {
   files: Record<string, string>;
   /** Files that passed the filters (text, not vendored, under the size cap). */
   eligibleFiles: number;
-  /** True when the read cap or download cap cut the scan short. */
+  /** True when the read budget, the deadline or a truncated tree cut the scan short. */
   sampled: boolean;
+  /** GitHub truncated the file list (over 100,000 entries). */
+  treeTruncated?: boolean;
+  strategy?: "tarball" | "raw";
 }
 
 // ---------------------------------------------------------------------------

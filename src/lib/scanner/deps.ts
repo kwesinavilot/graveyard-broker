@@ -113,7 +113,69 @@ function parseGemfile(path: string, content: string): Dependency[] {
   return out;
 }
 
+/** PEP 621 ([project] dependencies arrays) and Poetry ([tool.poetry.*dependencies] tables). */
+function parsePyproject(path: string, content: string): Dependency[] {
+  const out: Dependency[] = [];
+  const lines = content.split(/\r?\n/);
+  let section = "";
+  let inArray: { dev: boolean } | null = null;
+  const pep508 = (raw: string, line: number, dev: boolean) => {
+    const m = /^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(==|>=|~=|<=|>|<|!=)?\s*([0-9][^\s,;"']*)?/.exec(raw);
+    if (!m) return;
+    const version = m[3] ? (semver.coerce(m[3])?.version ?? null) : null;
+    out.push({
+      name: m[1].toLowerCase(),
+      ecosystem: "PyPI",
+      spec: m[2] && m[3] ? `${m[2]}${m[3]}` : null,
+      version: m[2] === "==" || m[2] === ">=" || m[2] === "~=" ? version : null,
+      dev,
+      manifest: path,
+      line,
+    });
+  };
+  lines.forEach((raw, i) => {
+    const line = raw.replace(/\s+#.*$/, "").trim();
+    const s = /^\[([^\]]+)\]$/.exec(line);
+    if (s) {
+      section = s[1].trim();
+      inArray = null;
+      return;
+    }
+    if (inArray) {
+      for (const q of line.matchAll(/["']([^"']+)["']/g)) pep508(q[1], i + 1, inArray.dev);
+      if (line.includes("]")) inArray = null;
+      return;
+    }
+    // [project] dependencies = [ ... ]  and  [project.optional-dependencies] name = [ ... ]
+    const arr = /^([A-Za-z0-9_-]+)\s*=\s*\[(.*)$/.exec(line);
+    if (arr && (section === "project" ? arr[1] === "dependencies" : section === "project.optional-dependencies" || section === "dependency-groups")) {
+      const dev = section !== "project";
+      for (const q of arr[2].matchAll(/["']([^"']+)["']/g)) pep508(q[1], i + 1, dev);
+      if (!arr[2].includes("]")) inArray = { dev };
+      return;
+    }
+    // Poetry: name = "^1.2" or name = { version = "^1.2" }
+    const poetry = /^tool\.poetry\.(?:group\.[^.]+\.)?(dev-)?dependencies$/.exec(section);
+    if (poetry) {
+      const m = /^([A-Za-z0-9][A-Za-z0-9._-]*)\s*=\s*(?:"([^"]+)"|\{[^}]*version\s*=\s*"([^"]+)")/.exec(line);
+      if (!m || m[1].toLowerCase() === "python") return;
+      const spec = m[2] ?? m[3];
+      out.push({
+        name: m[1].toLowerCase(),
+        ecosystem: "PyPI",
+        spec,
+        version: minVersion(spec.replace(/^\^|^~/, "")),
+        dev: Boolean(poetry[1]) || section.includes(".group."),
+        manifest: path,
+        line: i + 1,
+      });
+    }
+  });
+  return out;
+}
+
 const PARSERS: Record<string, (path: string, content: string) => Dependency[]> = {
+  "pyproject.toml": parsePyproject,
   "package.json": parsePackageJson,
   "requirements.txt": parseRequirements,
   "go.mod": parseGoMod,
