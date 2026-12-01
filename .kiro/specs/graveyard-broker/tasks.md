@@ -5,11 +5,11 @@ Status as of 30 Nov 2026. "Unit" = Vitest file. "E2E" = the HTTP end-to-end run 
 ## Core loop
 
 - [x] **FR-01 URL validation.** `src/lib/github/url.ts`. Unit: `url.test.ts`. E2E: non-GitHub and path-trick URLs rejected.
-- [x] **FR-02 Fetch tree and contents.** `src/lib/github/client.ts` (repo metadata, head commit, one tarball download), `tar.ts`, `scanner/files.ts` (skips binaries, vendored dirs, lockfiles, files over 200 KB; reads at most 400 files, highest-value first; marks the scan sampled). Unit: file selection. E2E: live scans of three repos.
-- [x] **FR-03 Progress and recovery.** `POST /api/scan` streams NDJSON steps; `app/scan-form.tsx` shows them with the lantern sweep. Rate limit, not found, private, empty and offline errors are shown with a retry; credits are refunded on failure.
+- [x] **FR-02 Fetch tree and contents.** `src/lib/github/client.ts`: full file list from the tree API, `planReads()` picks files by priority within 10,000 files / 48 MB, tarball under 120 MB or 48 parallel raw reads above, 35-second read deadline. 5 GitHub API calls per scan (2 on a cache hit). Unit: `files.test.ts`. E2E: Django read in full (5,641 files, about 3 s), VS Code 6,182 of 20,856 files (6 to 11 s).
+- [x] **FR-03 Progress and recovery.** `POST /api/scan` streams NDJSON steps, including live file counts while reading; `app/scan-form.tsx` shows them with the lantern sweep. Rate limit, not found, private, empty and offline errors are shown with a retry; credits are refunded on failure.
 - [x] **FR-04 Secrets.** `scanner/secrets.ts`: 17 key-format rules, entropy check on assignments, committed `.env` files. Values are never returned. Unit: 7 tests incl. "value never in finding". E2E: no key-shaped values in stored reports.
 - [x] **FR-05 License.** `scanner/license.ts` (LICENSE text and manifest fields, missing, unrecognised, conflicting, copyleft) and dependency license conflicts in `deps.ts`. Unit: 4 tests.
-- [x] **FR-06 Dependencies.** `scanner/deps.ts` parses package.json, requirements.txt, go.mod, Cargo.toml, composer.json and Gemfile; `deps-intel.ts` queries registries and the OSV batch API (best effort; the report says when a check did not run). Unit: parsing and findings.
+- [x] **FR-06 Dependencies.** `scanner/deps.ts` parses package.json, requirements.txt, pyproject.toml (PEP 621 and Poetry), go.mod, Cargo.toml, composer.json and Gemfile; `deps-intel.ts` queries registries and the OSV batch API (best effort; the report says when a check did not run). Unit: parsing and findings.
 - [x] **FR-07 Hygiene.** `scanner/hygiene.ts`: README length, setup and usage sections, tests, CI, inactivity, archived.
 - [x] **FR-08 Verdict.** `lib/verdict/index.ts`: weights 30/20/20/15/10/5, Blocker cap 59, rule-based Revive/Sell/Archive, confidence from coverage. Unit: north-star "sell after 3 fixes", cap, revive, archive, confidence.
 - [x] **FR-09 Value range.** Score-band lookup times traction, stack and "runs" multipliers; top three factors; labelled "an estimate, not an appraisal"; capped at $6,000. Unit: range, cap.
@@ -31,9 +31,11 @@ Status as of 30 Nov 2026. "Unit" = Vitest file. "E2E" = the HTTP end-to-end run 
 - [x] **FR-22 Accounts.** Better Auth; GitHub and Google enabled when configured; email verification built but off; role and credits not client-settable; admin via CLI. E2E: sign-up, role and credit defaults.
 - [x] **FR-23 Admin model settings.** `/admin`: seven providers, AES-256-GCM encrypted keys shown as last 4 only, model test button, active model. Unit: encryption. E2E: key stored encrypted, model set.
 
+- [x] **FR-24 Email.** `lib/email.ts` (Resend), `email-templates.ts`, `notifications.ts`; `/forgot-password`, `/reset-password`, `/unsubscribe`, `POST /api/email/unsubscribe`; account toggle. Unit: `email.test.ts`. E2E against a fake Resend: verification, reset (once-only, revokes sessions, same response for unknown emails), inquiry and message emails, 15-minute throttle and reset on read, unsubscribe (page and one-click), admin report emails.
+
 ## Non-functional
 
-- [x] NFR-01 under 60 s: live scans took about 1 to 2 s for repos under 50 files. Not yet measured on a 500-file repo.
+- [x] NFR-01 under 60 s: Express (216 files) under 1 s; Django (7,100) about 3 s; VS Code (21,900) 6 to 11 s, sampled.
 - [x] NFR-02 secrets never stored, logged or sent to the model (redacted README excerpt, findings hold no values).
 - [x] NFR-03 AI output cites evidence or is dropped.
 - [x] NFR-04 SSRF: strict URL parsing; requests go only to api.github.com and registries.
@@ -44,7 +46,6 @@ Status as of 30 Nov 2026. "Unit" = Vitest file. "E2E" = the HTTP end-to-end run 
 
 ## Not done
 
-- [ ] Email notifications for new messages (needs an email provider).
 - [ ] Real payments (Stripe or Paystack) and escrow: roadmap.
 - [ ] Live test of GitHub and Google sign-in (waiting on OAuth apps).
 - [ ] Live test of each AI provider (waiting on API keys).

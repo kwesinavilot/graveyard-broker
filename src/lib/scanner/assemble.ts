@@ -49,8 +49,11 @@ export function buildReport(
   else notChecked.push("Known vulnerabilities (the OSV database did not respond)");
   if (snapshot.sampled) {
     notChecked.push(
-      `Part of the repo: it was sampled, ${Object.keys(snapshot.files).length} of ${snapshot.eligibleFiles} text files were read`,
+      `Part of the repo: it was sampled, ${Object.keys(snapshot.files).length} of ${snapshot.eligibleFiles} text files were read. Manifests, licenses, config and env files, CI and top-level code are read first`,
     );
+  }
+  if (snapshot.treeTruncated) {
+    notChecked.push("Files beyond GitHub's 100,000-entry listing limit");
   }
 
   const facts: Fact[] = [

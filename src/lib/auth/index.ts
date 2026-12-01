@@ -5,6 +5,8 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { sendEmail } from "@/lib/email";
+import { resetPasswordMessage, verifyEmailMessage } from "@/lib/email-templates";
+import { deliverLater } from "@/lib/notifications";
 import { enabledSocialProviders, requireEmailVerification } from "./config";
 
 const github = enabledSocialProviders.includes("github");
@@ -21,24 +23,31 @@ export const auth = betterAuth({
       // input: false means a client can never set these on sign-up or update.
       credits: { type: "number", required: false, defaultValue: 0, input: false },
       role: { type: "string", required: false, defaultValue: "user", input: false },
+      emailNotifications: { type: "boolean", required: false, defaultValue: true, input: false },
     },
   },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
     requireEmailVerification,
+    // Sent after the response: the endpoint answers the same way, at the same
+    // speed, whether or not the email belongs to an account.
+    sendResetPassword: async ({ user, url }) => {
+      deliverLater(() => sendEmail(resetPasswordMessage(user.email, url)));
+    },
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
   },
   // Built but off by default. Flip AUTH_REQUIRE_EMAIL_VERIFICATION once an
   // email provider is configured in src/lib/email.ts.
   emailVerification: {
     sendOnSignUp: requireEmailVerification,
+    // An unverified user who tries to sign in gets a fresh link.
+    sendOnSignIn: requireEmailVerification,
     autoSignInAfterVerification: true,
+    expiresIn: 60 * 60,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Confirm your Graveyard Broker email",
-        text: `Confirm your email address by opening this link:\n\n${url}\n\nIf you did not sign up, ignore this email.`,
-      });
+      deliverLater(() => sendEmail(verifyEmailMessage(user.email, url)));
     },
   },
   // Sign-in only: these providers ask for name and email, never repo access.

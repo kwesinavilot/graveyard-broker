@@ -2,7 +2,38 @@
 // read the most useful files first so a capped scan still sees what matters.
 
 export const MAX_FILE_BYTES = 200 * 1024;
-export const MAX_FILES_READ = 400;
+/** Read budget per scan. Large repos are read most-useful-first up to these limits. */
+export const MAX_FILES_READ = 10_000;
+export const MAX_TEXT_BYTES = 48 * 1024 * 1024;
+
+export interface ReadPlan {
+  /** Paths to read, most useful first. */
+  paths: string[];
+  plannedBytes: number;
+  /** Text files that passed the filters (the denominator for coverage). */
+  eligibleFiles: number;
+  /** True when the budget left eligible files unread. */
+  overBudget: boolean;
+}
+
+/** Choose which files to read from the full tree, within the read budget. */
+export function planReads(
+  tree: { path: string; size: number }[],
+  maxFiles = MAX_FILES_READ,
+  maxBytes = MAX_TEXT_BYTES,
+): ReadPlan {
+  const eligible = tree.filter((t) => isEligible(t.path, t.size));
+  eligible.sort((a, b) => readPriority(a.path) - readPriority(b.path) || a.size - b.size || a.path.localeCompare(b.path));
+  const paths: string[] = [];
+  let bytes = 0;
+  for (const f of eligible) {
+    if (paths.length >= maxFiles) break;
+    if (bytes + f.size > maxBytes) continue; // smaller files further down may still fit
+    paths.push(f.path);
+    bytes += f.size;
+  }
+  return { paths, plannedBytes: bytes, eligibleFiles: eligible.length, overBudget: paths.length < eligible.length };
+}
 
 const VENDORED_DIRS = new Set([
   "node_modules",

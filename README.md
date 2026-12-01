@@ -10,8 +10,21 @@ Built for Kiroween 2026 (Resurrection category).
 2. **Decide.** A rule-based engine gives a readiness score (0 to 100, capped at 59 while any Blocker remains), a verdict (Revive, Sell, Archive), a confidence level, a value range with the factors that moved it, and a fix list ordered by impact. Every report says what was and was not checked.
 3. **List.** Signed-in owners get an AI-written listing draft (or a template if no model is configured) that may only use facts from the scan. They edit it, confirm the ownership notice and publish a public listing page.
 4. **Sell.** Signed-in buyers send an inquiry, which opens an in-app message thread. The owner tracks each listing on a five-column kanban board (Drafted, Listed, Inquiry, Negotiating, Sold) with private notes.
+5. **Email.** Password reset, optional email verification, and notifications for new inquiries, messages (at most one per conversation every 15 minutes) and, for admins, new reports. Every notification has a one-click unsubscribe.
+
+### Large repos
+
+The scanner lists every file with one GitHub tree call, then reads the most useful files first (licenses, READMEs, manifests anywhere in the repo, env and config files, CI, then code from the top level down) up to 10,000 files or 48 MB of text. Repos under 120 MB are downloaded as one tarball; bigger ones are read file by file, 48 at a time. Reading stops after 35 seconds, and the report says when a repo was sampled. Measured in the build sandbox: Django (7,100 files) read in full in about 3 s; VS Code (21,900 files) read 6,200 files in 6 to 11 s.
 
 Pricing: one free scan per visitor without an account, then $10 per scan (test-mode checkout). Re-scanning an unchanged commit is free.
+
+## Email setup
+
+1. Create a [Resend](https://resend.com) account, verify your sending domain, and create an API key.
+2. Set `RESEND_API_KEY` and `EMAIL_FROM` (an address on the verified domain).
+3. Optional: set `AUTH_REQUIRE_EMAIL_VERIFICATION=true` so new accounts must confirm their address.
+
+Users turn notifications on or off on `/account`. Account emails (password reset, verification) are always sent.
 
 ## Stack
 
@@ -66,7 +79,8 @@ GitHub and Google sign-in appear only when their client id and secret are set. C
 
 - Pattern matching produces false positives and misses. Git history is not scanned.
 - Nothing in the repo is executed, so "tests present" does not mean "tests pass".
-- Messages refresh by polling every 12 seconds; there are no email notifications until an email provider is added (`src/lib/email.ts`).
+- Messages refresh by polling every 12 seconds. Email notifications need Resend configured.
+- Very large repos are sampled: a scan reads up to 10,000 files or 48 MB of text in 35 seconds.
 - Checkout is test mode only. No payment provider is integrated.
 - The ownership check is basic: a "verified" badge appears when the seller signed in with the GitHub account that owns the repo.
 

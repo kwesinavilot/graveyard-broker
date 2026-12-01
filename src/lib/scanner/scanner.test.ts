@@ -90,6 +90,37 @@ describe("dependency pass (FR-06)", () => {
     Gemfile: "source 'https://rubygems.org'\ngem 'rails', '~> 6.1.0'\n",
   };
 
+  test("parses pyproject.toml (PEP 621 and Poetry)", () => {
+    const { dependencies } = parseManifests({
+      "pyproject.toml": `[project]
+name = "x"
+dependencies = [
+    "asgiref>=3.8.1",
+    "sqlparse>=0.3.1",  # comment
+]
+
+[project.optional-dependencies]
+argon2 = ["argon2-cffi>=19.1.0"]
+`,
+      "svc/pyproject.toml": `[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.110.0"
+httpx = { version = "0.27.0", extras = ["http2"] }
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
+`,
+    });
+    const byName = Object.fromEntries(dependencies.map((d) => [d.name, d]));
+    expect(byName.asgiref).toMatchObject({ version: "3.8.1", dev: false, line: 4 });
+    expect(byName.sqlparse).toMatchObject({ version: "0.3.1", line: 5 });
+    expect(byName["argon2-cffi"].dev).toBe(true);
+    expect(byName.fastapi).toMatchObject({ manifest: "svc/pyproject.toml", version: "0.110.0", dev: false });
+    expect(byName.httpx.version).toBe("0.27.0");
+    expect(byName.pytest.dev).toBe(true);
+    expect(byName.python).toBeUndefined();
+  });
+
   test("parses every supported manifest with line numbers", () => {
     const { dependencies, manifests } = parseManifests(files);
     expect(manifests).toHaveLength(6);

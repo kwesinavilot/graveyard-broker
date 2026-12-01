@@ -1,0 +1,151 @@
+import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import type { EmailMessage } from "./email";
+
+// Plain, honest emails. Every user-supplied value is HTML-escaped; links are
+// built only from APP_URL and ids we generated.
+
+export function appUrl(path = ""): string {
+  const base = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return `${base}${path}`;
+}
+
+function esc(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function excerpt(s: string, n = 280): string {
+  const t = s.replace(/\s+/g, " ").trim();
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+}
+
+// ---------------------------------------------------------------------------
+// Unsubscribe links (notification emails only)
+// ---------------------------------------------------------------------------
+
+function unsubSecret(): string {
+  const s = process.env.BETTER_AUTH_SECRET;
+  if (!s) throw new Error("BETTER_AUTH_SECRET is not set.");
+  return s;
+}
+
+export function unsubscribeToken(userId: string): string {
+  return createHmac("sha256", unsubSecret()).update(`unsubscribe:${userId}`).digest("base64url");
+}
+
+export function verifyUnsubscribeToken(userId: string, token: string): boolean {
+  const expected = Buffer.from(unsubscribeToken(userId));
+  const given = Buffer.from(token);
+  return expected.length === given.length && timingSafeEqual(expected, given);
+}
+
+export function unsubscribeUrl(userId: string): string {
+  return appUrl(`/unsubscribe?u=${encodeURIComponent(userId)}&t=${unsubscribeToken(userId)}`);
+}
+
+// ---------------------------------------------------------------------------
+// Layout
+// ---------------------------------------------------------------------------
+
+interface Block {
+  heading: string;
+  paragraphs: string[];
+  /** Quoted user text, shown as plain text. */
+  quote?: string;
+  action?: { label: string; url: string };
+  footer: string;
+  unsubscribe?: string;
+}
+
+function render(to: string, subject: string, b: Block): EmailMessage {
+  const text = [
+    b.heading,
+    "",
+    ...b.paragraphs.flatMap((p) => [p, ""]),
+    ...(b.quote ? [`"${b.quote}"`, ""] : []),
+    ...(b.action ? [`${b.action.label}: ${b.action.url}`, ""] : []),
+    "—",
+    b.footer,
+    ...(b.unsubscribe ? [`Stop these emails: ${b.unsubscribe}`] : []),
+  ].join("\n");
+
+  const html = `<!doctype html><html><body style="margin:0;background:#14171c;padding:24px;font-family:Inter,Arial,sans-serif;color:#ece6da">
+<table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#1d2128;border-radius:12px;padding:28px">
+<tr><td>
+<p style="margin:0 0 16px;font-size:14px;color:#b5ada0">🪦 Graveyard Broker</p>
+<h1 style="margin:0 0 16px;font-size:20px;font-family:Georgia,serif;color:#ece6da">${esc(b.heading)}</h1>
+${b.paragraphs.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">${esc(p)}</p>`).join("\n")}
+${b.quote ? `<blockquote style="margin:16px 0;padding:12px 16px;border-left:3px solid #f0a43a;background:#14171c;font-size:14px;white-space:pre-wrap">${esc(b.quote)}</blockquote>` : ""}
+${b.action ? `<p style="margin:24px 0"><a href="${esc(b.action.url)}" style="background:#f0a43a;color:#14171c;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">${esc(b.action.label)}</a></p><p style="margin:0 0 12px;font-size:12px;color:#b5ada0">Or open: ${esc(b.action.url)}</p>` : ""}
+<p style="margin:24px 0 0;font-size:12px;color:#b5ada0">${esc(b.footer)}${b.unsubscribe ? ` <a href="${esc(b.unsubscribe)}" style="color:#b5ada0">Stop these emails</a>.` : ""}</p>
+</td></tr></table></body></html>`;
+
+  return {
+    to,
+    subject,
+    text,
+    html,
+    headers: b.unsubscribe
+      ? { "List-Unsubscribe": `<${b.unsubscribe.replace("/unsubscribe?", "/api/email/unsubscribe?")}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+      : undefined,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Account emails (always sent; no unsubscribe)
+// ---------------------------------------------------------------------------
+
+export function verifyEmailMessage(to: string, url: string): EmailMessage {
+  return render(to, "Confirm your Graveyard Broker email", {
+    heading: "Confirm your email address",
+    paragraphs: ["Open the link below to confirm this address and finish creating your account. The link expires in one hour."],
+    action: { label: "Confirm email", url },
+    footer: "If you didn't create an account, ignore this email.",
+  });
+}
+
+export function resetPasswordMessage(to: string, url: string): EmailMessage {
+  return render(to, "Reset your Graveyard Broker password", {
+    heading: "Reset your password",
+    paragraphs: ["Someone asked to reset the password for this account. Open the link below to choose a new one. It expires in one hour and works once."],
+    action: { label: "Choose a new password", url },
+    footer: "If you didn't ask for this, ignore this email. Your password stays the same.",
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Notification emails (respect the user's preference, include unsubscribe)
+// ---------------------------------------------------------------------------
+
+export function newInquiryMessage(p: { to: string; userId: string; buyerName: string; listingTitle: string; body: string; offer: string | null; threadId: string }): EmailMessage {
+  return render(p.to, `New inquiry about ${p.listingTitle}`, {
+    heading: `${p.buyerName} is interested in ${p.listingTitle}`,
+    paragraphs: [p.offer ? `Their offer range: ${p.offer}.` : "They didn't give an offer range.", "Reply in Graveyard Broker. Your email address isn't shared with buyers."],
+    quote: excerpt(p.body),
+    action: { label: "Read and reply", url: appUrl(`/messages/${p.threadId}`) },
+    footer: "You're getting this because someone messaged you about your listing.",
+    unsubscribe: unsubscribeUrl(p.userId),
+  });
+}
+
+export function newMessageMessage(p: { to: string; userId: string; senderName: string; listingTitle: string; body: string; threadId: string }): EmailMessage {
+  return render(p.to, `New message from ${p.senderName} about ${p.listingTitle}`, {
+    heading: `${p.senderName} sent you a message`,
+    paragraphs: [`About ${p.listingTitle}. You won't get another email for this conversation for 15 minutes, or until you read it.`],
+    quote: excerpt(p.body),
+    action: { label: "Open the conversation", url: appUrl(`/messages/${p.threadId}`) },
+    footer: "You're getting this because you have a conversation on Graveyard Broker.",
+    unsubscribe: unsubscribeUrl(p.userId),
+  });
+}
+
+export function newReportMessage(p: { to: string; userId: string; targetType: string; reason: string; details: string }): EmailMessage {
+  return render(p.to, `New ${p.targetType} report: ${p.reason}`, {
+    heading: `A ${p.targetType} was reported`,
+    paragraphs: [`Reason: ${p.reason}.`],
+    quote: excerpt(p.details, 500),
+    action: { label: "Review in admin", url: appUrl("/admin") },
+    footer: "You're getting this because you're an admin.",
+    unsubscribe: unsubscribeUrl(p.userId),
+  });
+}

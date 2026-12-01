@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/session";
+import { notifyAdminsOfReport } from "@/lib/notifications";
 import { LIMITS, rateLimit } from "@/lib/rate-limit";
 import { clientIpHash } from "@/lib/request";
 
@@ -40,5 +41,6 @@ export async function submitReportAction(form: FormData): Promise<void> {
     reason: parsed.data.reason,
     details: parsed.data.details,
   });
+  notifyAdminsOfReport({ targetType: parsed.data.targetType, reason: parsed.data.reason, details: parsed.data.details });
   redirect("/report-content?sent=1");
 }

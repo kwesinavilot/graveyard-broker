@@ -131,7 +131,14 @@ async function saveScan(repoId: string, viewer: Viewer, stored: StoredScan, from
   });
 }
 
+/**
+ * Time allowed for listing and reading files, from the start of the request.
+ * Leaves room for dependency lookups and saving inside the 60-second route limit.
+ */
+export const READ_BUDGET_MS = 35_000;
+
 export async function* runScan(input: string, viewer: Viewer): AsyncGenerator<ScanEvent> {
+  const startedAt = Date.now();
   const ref = parseRepoUrl(input);
   if (!ref) {
     yield { type: "error", code: "invalid_url", message: "Use a public repo URL like https://github.com/owner/repo." };
@@ -171,9 +178,37 @@ export async function* runScan(input: string, viewer: Viewer): AsyncGenerator<Sc
   }
 
   try {
-    yield { type: "step", step: "reading", message: "Downloading and reading files" };
-    const progress: { filesRead: number; filesInTree: number }[] = [];
-    const snapshot = await fetchSnapshot(head, (p) => progress.push(p));
+    yield { type: "step", step: "reading", message: "Listing files" };
+    // Stream file counts while reading, so big repos show live progress (FR-03).
+    const pending: ScanEvent[] = [];
+    let wake: (() => void) | null = null;
+    const fetching = fetchSnapshot(head, {
+      deadline: startedAt + READ_BUDGET_MS,
+      onProgress: (p) => {
+        pending.push({
+          type: "step",
+          step: "reading",
+          message: `Reading ${p.filesPlanned} of ${p.filesInTree} files`,
+          filesRead: p.filesRead,
+          filesInTree: p.filesPlanned,
+        });
+        wake?.();
+      },
+    });
+    let snapshot: Awaited<typeof fetching> | null = null;
+    let failure: unknown = null;
+    void fetching.then(
+      (s) => ((snapshot = s), wake?.()),
+      (e) => ((failure = e ?? new Error("fetch failed")), wake?.()),
+    );
+    while (!snapshot && !failure) {
+      if (pending.length === 0) await new Promise<void>((r) => (wake = r));
+      wake = null;
+      // Only the latest count matters; skip stale ones.
+      if (pending.length) yield pending.splice(0).at(-1)!;
+    }
+    if (failure) throw failure;
+    snapshot = snapshot!;
     yield {
       type: "step",
       step: "reading",
