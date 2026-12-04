@@ -4,6 +4,19 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
+### Changed
+- Visual refresh. New palette: a cool near-black background with faint orange and indigo glows, crisp grey-white text instead of the warm parchment tones, and a brighter pumpkin-orange accent. Tighter, lighter heading type, and translucent cards with hairline borders.
+- Emoji icons replaced with one consistent line-icon set (lucide-react): verdict and severity badges, landing-page checks, onboarding choices, locks, alerts, the logo and the tombstone cards.
+- Landing hero: the text column is wider and the sample report card smaller, so the headline and scan box no longer feel squeezed.
+
+### Added
+- Faint, slowly drifting line-art pumpkins in the page background (about 6% opacity) and a pumpkin in the closing call to action. They're hidden from screen readers, can't be clicked, and stop moving with reduced motion.
+
+### Notes
+- No migration. No new environment variables. New dependency: `lucide-react`.
+
 ## [0.10.0] - 2026-12-05
 
 ### Changed
@@ -156,7 +169,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.7.0...v0.8.0

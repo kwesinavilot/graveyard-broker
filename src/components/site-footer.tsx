@@ -1,3 +1,4 @@
+import { TombstoneIcon } from "@/components/decor";
 import Link from "next/link";
 import { version } from "../../package.json";
 
@@ -47,7 +48,7 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="flex flex-col gap-3">
           <Link href="/" className="font-display text-lg font-semibold">
-            <span aria-hidden="true">🪦 </span>Graveyard Broker
+            <TombstoneIcon className="mr-1.5 inline h-5 w-5 -translate-y-0.5 text-amber" />Graveyard Broker
           </Link>
           <p className="max-w-xs text-sm text-bone-muted">
             Condition reports, verdicts and listings for abandoned GitHub repos. Built for Kiroween 2026.

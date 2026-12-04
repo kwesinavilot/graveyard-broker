@@ -1,3 +1,4 @@
+import { TombstoneIcon } from "@/components/decor";
 import { desc, eq } from "drizzle-orm";
 import { CardGridSkeleton, Reveal } from "@/components/skeleton";
 import type { Metadata } from "next";
@@ -82,9 +83,7 @@ async function Tombstones() {
               href={`/scans/${r.scanId}`}
               className="tombstone-reveal lift relative flex h-full flex-col items-center gap-3 overflow-hidden rounded-t-[4rem] border border-bone-muted/25 bg-slate-raised px-5 pb-6 pt-8 text-center hover:border-amber"
             >
-              <span aria-hidden="true" className="text-2xl">
-                ✝
-              </span>
+              <TombstoneIcon className="h-7 w-7 text-bone-muted" />
               <span className="break-all font-display text-lg font-semibold">{report.repo.name}</span>
               <span className="font-mono text-[11px] text-bone-muted">{r.fullName}</span>
               <span className="text-xs italic text-bone-muted">

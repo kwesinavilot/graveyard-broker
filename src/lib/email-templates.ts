@@ -69,15 +69,15 @@ function render(to: string, subject: string, b: Block): EmailMessage {
     ...(b.unsubscribe ? [`Stop these emails: ${b.unsubscribe}`] : []),
   ].join("\n");
 
-  const html = `<!doctype html><html><body style="margin:0;background:#14171c;padding:24px;font-family:Inter,Arial,sans-serif;color:#ece6da">
-<table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#1d2128;border-radius:12px;padding:28px">
+  const html = `<!doctype html><html><body style="margin:0;background:#0b0d12;padding:24px;font-family:Inter,Arial,sans-serif;color:#eceef2">
+<table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#12151c;border-radius:12px;padding:28px">
 <tr><td>
-<p style="margin:0 0 16px;font-size:14px;color:#b5ada0">🪦 Graveyard Broker</p>
-<h1 style="margin:0 0 16px;font-size:20px;font-family:Georgia,serif;color:#ece6da">${esc(b.heading)}</h1>
+<p style="margin:0 0 16px;font-size:14px;color:#9ba3b4">🪦 Graveyard Broker</p>
+<h1 style="margin:0 0 16px;font-size:20px;font-family:Georgia,serif;color:#eceef2">${esc(b.heading)}</h1>
 ${b.paragraphs.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">${esc(p)}</p>`).join("\n")}
-${b.quote ? `<blockquote style="margin:16px 0;padding:12px 16px;border-left:3px solid #f0a43a;background:#14171c;font-size:14px;white-space:pre-wrap">${esc(b.quote)}</blockquote>` : ""}
-${b.action ? `<p style="margin:24px 0"><a href="${esc(b.action.url)}" style="background:#f0a43a;color:#14171c;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">${esc(b.action.label)}</a></p><p style="margin:0 0 12px;font-size:12px;color:#b5ada0">Or open: ${esc(b.action.url)}</p>` : ""}
-<p style="margin:24px 0 0;font-size:12px;color:#b5ada0">${esc(b.footer)}${b.unsubscribe ? ` <a href="${esc(b.unsubscribe)}" style="color:#b5ada0">Stop these emails</a>.` : ""}</p>
+${b.quote ? `<blockquote style="margin:16px 0;padding:12px 16px;border-left:3px solid #ff8a3d;background:#0b0d12;font-size:14px;white-space:pre-wrap">${esc(b.quote)}</blockquote>` : ""}
+${b.action ? `<p style="margin:24px 0"><a href="${esc(b.action.url)}" style="background:#ff8a3d;color:#0b0d12;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">${esc(b.action.label)}</a></p><p style="margin:0 0 12px;font-size:12px;color:#9ba3b4">Or open: ${esc(b.action.url)}</p>` : ""}
+<p style="margin:24px 0 0;font-size:12px;color:#9ba3b4">${esc(b.footer)}${b.unsubscribe ? ` <a href="${esc(b.unsubscribe)}" style="color:#9ba3b4">Stop these emails</a>.` : ""}</p>
 </td></tr></table></body></html>`;
 
   return {

@@ -1,3 +1,5 @@
+import { Lock, OctagonAlert } from "lucide-react";
+import { TombstoneIcon } from "@/components/decor";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -162,7 +164,7 @@ async function Listing({ params, searchParams }: Pick<PageProps<"/l/[slug]">, "p
           ) : (
             <div className="mt-4 rounded-md border border-bone-muted/20 bg-slate p-4 text-sm">
               <p>
-                <span aria-hidden="true">🔒 </span>
+                <Lock aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 -translate-y-px" />
                 {serious.length > 0 ? `${serious.length} serious ${serious.length === 1 ? "issue" : "issues"} found. ` : ""}
                 The full report (license, dependencies, every issue and what wasn&apos;t checked) is shared under a mutual NDA. Request access to see it
                 and to message the seller.
@@ -278,9 +280,7 @@ function Teaser(p: { slug: string; title: string; category: string; score: numbe
   const next = encodeURIComponent(`/l/${p.slug}`);
   return (
     <article className="mx-auto flex max-w-2xl flex-col items-center gap-5 rounded-t-[4rem] border border-bone-muted/25 bg-slate-raised px-6 pb-10 pt-12 text-center">
-      <span aria-hidden="true" className="text-3xl">
-        ✝
-      </span>
+      <TombstoneIcon className="h-7 w-7 text-bone-muted" />
       <p className="text-xs uppercase tracking-wide text-amber">{p.category}</p>
       <h1 className="font-display text-4xl font-semibold">{p.title}</h1>
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -292,7 +292,7 @@ function Teaser(p: { slug: string; title: string; category: string; score: numbe
       {p.stack.length > 0 && <p className="text-sm text-bone-muted">Stack: {p.stack.join(", ")}</p>}
       {p.blockers > 0 && (
         <p className="text-sm text-red-300">
-          <span aria-hidden="true">⛔ </span>
+          <OctagonAlert aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 -translate-y-px" />
           {p.blockers} {p.blockers === 1 ? "blocker" : "blockers"} found by the scan
         </p>
       )}
@@ -301,7 +301,7 @@ function Teaser(p: { slug: string; title: string; category: string; score: numbe
         <p>Summary of the project, what the buyer gets, and the full condition report with every finding and its file.</p>
       </div>
       <p className="text-sm">
-        <span aria-hidden="true">🔒 </span>Create a free account to see the price, the repo, the seller, the full condition report, and to
+        <Lock aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 -translate-y-px" />Create a free account to see the price, the repo, the seller, the full condition report, and to
         message the seller.
       </p>
       <div className="flex flex-wrap justify-center gap-3">

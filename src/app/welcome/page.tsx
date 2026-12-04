@@ -1,3 +1,4 @@
+import { Flame, Scale, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FormSkeleton, Reveal } from "@/components/skeleton";
@@ -11,9 +12,9 @@ import { chooseIntentAction } from "./actions";
 export const metadata: Metadata = { title: "Welcome · Graveyard Broker", robots: { index: false } };
 
 const OPTIONS = [
-  { id: "sell", icon: "🕯️", title: "Sell a project", body: "Scan an old repo, see what blocks a sale, and publish a listing." },
-  { id: "buy", icon: "🔎", title: "Buy a project", body: "Browse projects with honest condition reports and make offers." },
-  { id: "both", icon: "⚖️", title: "Both", body: "List your own projects and browse others." },
+  { id: "sell", Icon: Flame, title: "Sell a project", body: "Scan an old repo, see what blocks a sale, and publish a listing." },
+  { id: "buy", Icon: Search, title: "Buy a project", body: "Browse projects with honest condition reports and make offers." },
+  { id: "both", Icon: Scale, title: "Both", body: "List your own projects and browse others." },
 ] as const;
 
 export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
@@ -57,9 +58,7 @@ async function Step({ searchParams }: Pick<PageProps<"/welcome">, "searchParams"
               className="lift flex cursor-pointer flex-col gap-2 rounded-lg border border-bone-muted/25 bg-slate-raised p-5 has-[:checked]:border-amber has-[:checked]:bg-amber/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-amber"
             >
               <input type="radio" name="intent" value={o.id} defaultChecked={current === o.id} required className="sr-only" />
-              <span aria-hidden="true" className="text-2xl">
-                {o.icon}
-              </span>
+              <o.Icon aria-hidden="true" className="h-6 w-6 text-amber" strokeWidth={1.75} />
               <span className="font-display text-lg font-semibold">{o.title}</span>
               <span className="text-sm text-bone-muted">{o.body}</span>
             </label>

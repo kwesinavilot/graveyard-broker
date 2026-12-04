@@ -9,10 +9,15 @@ A tidy graveyard with a business-like core. Playful touches (tombstones, candles
 
 ## Tokens (defined in `src/app/globals.css`)
 
-- Background `slate`, raised surfaces `slate-raised`, text `bone`, secondary text `bone-muted`.
-- One action accent: `amber` (candle).
+- Background `slate` (#0b0d12), raised surfaces `slate-raised`, text `bone` (cool grey-white), secondary text `bone-muted`.
+- One action accent: `amber` (pumpkin orange, #ff8a3d).
 - Verdicts: Revive `revive` (green), Sell `sell` (amber), Archive `archive` (cool grey). Every verdict also shows an icon and a word. Never rely on colour alone.
 - Type: `font-display` (Fraunces) for headings, `font-sans` (Inter) for body, `font-mono` (JetBrains Mono) for file paths and code.
+
+## Icons and decoration (v0.11.0)
+
+- Use `lucide-react` line icons, never emoji. Custom line-art lives in `components/decor.tsx` (`PumpkinIcon`, `TombstoneIcon`).
+- Halloween touches stay faint: background pumpkins at about 6% opacity, `aria-hidden`, no pointer events, no motion under reduced motion. The site must read as a normal product without them.
 
 ## Components
 

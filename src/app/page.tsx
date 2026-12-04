@@ -1,3 +1,5 @@
+import { Activity, BookOpen, FlaskConical, KeyRound, Package, ScrollText } from "lucide-react";
+import { PumpkinIcon } from "@/components/decor";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -23,12 +25,12 @@ export const metadata: Metadata = {
 };
 
 const CHECKS = [
-  { icon: "🔑", title: "Leaked secrets", body: "17 key formats plus an entropy check. You get the file and line, never the value." },
-  { icon: "📜", title: "License", body: "Missing, unclear or conflicting licenses, including copyleft dependencies." },
-  { icon: "📦", title: "Dependencies", body: "Outdated packages and known vulnerabilities across npm, PyPI, Go, Rust, PHP and Ruby." },
-  { icon: "📖", title: "Docs and setup", body: "Whether a buyer could run it from the README alone." },
-  { icon: "🧪", title: "Tests and CI", body: "Whether there's anything to prove the code still works." },
-  { icon: "🕯️", title: "Activity", body: "Last commit, recent work, stars and forks." },
+  { Icon: KeyRound, title: "Leaked secrets", body: "17 key formats plus an entropy check. You get the file and line, never the value." },
+  { Icon: ScrollText, title: "License", body: "Missing, unclear or conflicting licenses, including copyleft dependencies." },
+  { Icon: Package, title: "Dependencies", body: "Outdated packages and known vulnerabilities across npm, PyPI, Go, Rust, PHP and Ruby." },
+  { Icon: BookOpen, title: "Docs and setup", body: "Whether a buyer could run it from the README alone." },
+  { Icon: FlaskConical, title: "Tests and CI", body: "Whether there's anything to prove the code still works." },
+  { Icon: Activity, title: "Activity", body: "Last commit, recent work, stars and forks." },
 ];
 
 const FAQ = [
@@ -63,8 +65,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
     <main className="flex flex-1 flex-col">
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_75%_20%,rgba(240,164,58,0.14),transparent_70%)]" />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pb-16 pt-12 lg:grid-cols-[1.15fr_1fr] lg:pt-20">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_75%_20%,rgba(255,138,61,0.14),transparent_70%)]" />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pb-16 pt-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-16 lg:pt-20">
           <div id="scan" className="flex scroll-mt-24 flex-col gap-6">
             <Suspense fallback={null}>
               <WelcomeBanner searchParams={searchParams} />
@@ -129,7 +131,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               }
             />
           </div>
-          <div className="mx-auto w-full max-w-md lg:max-w-none">
+          <div className="mx-auto w-full max-w-sm lg:mx-0 lg:max-w-[360px] lg:justify-self-end">
             <ReportPreview />
           </div>
         </div>
@@ -168,9 +170,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CHECKS.map((c) => (
               <li key={c.title} className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
-                <span aria-hidden="true" className="text-2xl">
-                  {c.icon}
-                </span>
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-amber/20 bg-amber/10 text-amber"><c.Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} /></span>
                 <h3 className="mt-2 font-display text-lg font-semibold">{c.title}</h3>
                 <p className="mt-1 text-sm text-bone-muted">{c.body}</p>
               </li>
@@ -310,11 +310,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
         {/* Final call to action */}
         <section aria-labelledby="cta-heading" className="relative overflow-hidden rounded-t-[5rem] border border-amber/30 bg-slate-raised px-6 py-16 text-center">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_0%,rgba(240,164,58,0.16),transparent_70%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_50%_0%,rgba(255,138,61,0.16),transparent_70%)]" />
           <div className="relative flex flex-col items-center gap-5">
-            <span aria-hidden="true" className="text-4xl">
-              🪦
-            </span>
+            <PumpkinIcon className="h-14 w-14 text-amber" />
             <h2 id="cta-heading" className="font-display text-3xl font-semibold sm:text-4xl">
               Dig one up.
             </h2>

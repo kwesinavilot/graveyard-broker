@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/analytics";
+import { BackgroundDecor } from "@/components/decor";
 import { MotionPreference } from "@/components/motion-toggle";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <MotionPreference />
+        <BackgroundDecor />
         <SiteHeader />
         <div id="main" className="flex flex-1 flex-col">
           {children}

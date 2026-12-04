@@ -1,3 +1,4 @@
+import { TombstoneIcon } from "@/components/decor";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -11,7 +12,7 @@ export function SiteHeader() {
     <header className="border-b border-bone-muted/15">
       <nav aria-label="Main" className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-4 text-sm">
         <Link href="/" className="mr-auto font-display text-lg font-semibold">
-          <span aria-hidden="true">🪦 </span>Graveyard Broker
+          <TombstoneIcon className="mr-1.5 inline h-5 w-5 -translate-y-0.5 text-amber" />Graveyard Broker
         </Link>
         {/* usePathname (active state) is request data, so it sits behind Suspense. */}
         <Suspense
