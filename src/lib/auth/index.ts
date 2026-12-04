@@ -7,13 +7,14 @@ import * as schema from "@/db/schema";
 import { sendEmail } from "@/lib/email";
 import { resetPasswordMessage, verifyEmailMessage } from "@/lib/email-templates";
 import { deliverLater } from "@/lib/notifications";
-import { enabledSocialProviders, requireEmailVerification } from "./config";
+import { computeTrustedOrigins, enabledSocialProviders, requireEmailVerification } from "./config";
 
 const github = enabledSocialProviders.includes("github");
 const google = enabledSocialProviders.includes("google");
 
 export const auth = betterAuth({
   // BETTER_AUTH_SECRET and BETTER_AUTH_URL are read from the environment.
+  trustedOrigins: computeTrustedOrigins(),
   database: drizzleAdapter(db, { provider: "pg", schema, usePlural: true }),
   advanced: {
     database: { generateId: "uuid" },
