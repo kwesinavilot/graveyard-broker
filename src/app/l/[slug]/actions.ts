@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { requestAccess } from "@/lib/access";
+import { requireAgreements } from "@/lib/agreements/require";
 import { requireUser } from "@/lib/auth/session";
 import { MAX_MESSAGE, startInquiry } from "@/lib/messaging";
 import { LIMITS, rateLimit } from "@/lib/rate-limit";
@@ -36,4 +38,15 @@ export async function sendInquiryAction(listingId: string, slug: string, _prev: 
   const result = await startInquiry(user.id, listingId, parsed.data.message, parsed.data.offer ?? null);
   if (!result.ok) return { error: result.error };
   redirect(`/messages/${result.threadId}?sent=1`);
+}
+
+export async function requestAccessAction(listingId: string, slug: string, form: FormData): Promise<void> {
+  const user = await requireUser(`/l/${slug}`);
+  const err = await requireAgreements(user.id, ["mutual-nda", "buyer-agreement", "terms-of-use"], form);
+  if (err) redirect(`/l/${slug}?notice=${encodeURIComponent(err)}`);
+  const rl = await rateLimit(`access:${user.id}`, LIMITS.inquiryPerUser.limit * 2, LIMITS.inquiryPerUser.window);
+  if (!rl.ok) redirect(`/l/${slug}?notice=${encodeURIComponent("Too many requests. Try again in an hour.")}`);
+  const res: { error?: string; status?: string } = await requestAccess(user.id, listingId, String(form.get("note") ?? "").trim());
+  const notice = res.error ?? (res.status === "approved" ? "Access granted. You can now see the full report and message the seller." : "Request sent to the seller.");
+  redirect(`/l/${slug}?notice=${encodeURIComponent(notice)}`);
 }

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { getThread, listMessages } from "@/lib/messaging";
+import { listOffers } from "@/lib/offers";
+import { OffersPanel } from "./offers-panel";
 import { ThreadView } from "./thread-view";
 
 export const metadata: Metadata = { title: "Conversation · Graveyard Broker", robots: { index: false } };
@@ -24,11 +26,13 @@ async function Thread({ params, searchParams }: Pick<PageProps<"/messages/[threa
   const user = await requireUser(`/messages/${threadId}`);
   const data = await getThread(user.id, threadId);
   if (!data) notFound();
-  const rows = (await listMessages(user.id, threadId)) ?? [];
+  const [rows, offers] = await Promise.all([listMessages(user.id, threadId).then((r) => r ?? []), listOffers(user.id, threadId)]);
+  const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 200) : null;
   const initial = rows.map((m) => ({
     id: m.id,
     mine: m.senderId === user.id,
     body: m.body,
+    kind: m.kind,
     createdAt: m.createdAt.toISOString(),
     read: Boolean(m.readAt),
   }));
@@ -67,6 +71,12 @@ async function Thread({ params, searchParams }: Pick<PageProps<"/messages/[threa
       <p className="text-xs text-bone-muted">
         Keep negotiation here so both sides have a record. Graveyard Broker does not handle payment; never send money or credentials through chat.
       </p>
+      {notice && (
+        <p role="status" className="rounded border border-amber/40 bg-amber/10 p-3 text-sm">
+          {notice}
+        </p>
+      )}
+      <OffersPanel threadId={threadId} offers={offers} otherName={data.otherName} closed={Boolean(data.listing.takenDownAt) || data.listing.status === "sold"} />
       <ThreadView threadId={threadId} otherName={data.otherName} initial={initial} />
     </div>
   );

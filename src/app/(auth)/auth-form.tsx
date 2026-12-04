@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth/client";
+import { safeNext } from "@/lib/safe-next";
 
 type Mode = "sign-in" | "sign-up";
 type Provider = "github" | "google";
@@ -13,13 +14,6 @@ const providerLabels: Record<Provider, string> = {
   google: "Continue with Google",
 };
 
-// Only allow same-site relative paths, to avoid open redirects.
-function safeNext(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
-    return "/";
-  }
-  return value;
-}
 
 export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[] }) {
   const router = useRouter();
@@ -43,7 +37,8 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[
             name: String(form.get("name") ?? ""),
             email,
             password,
-            callbackURL: next,
+            // Verification links land on onboarding too.
+            callbackURL: `/welcome?next=${encodeURIComponent(next)}`,
           })
         : await authClient.signIn.email({ email, password, callbackURL: next });
 
@@ -61,13 +56,18 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[
       setCheckEmail(email);
       return;
     }
-    router.push(next);
+    // New accounts go through "What do you want to do?" first.
+    router.push(mode === "sign-up" ? `/welcome?next=${encodeURIComponent(next)}` : next);
     router.refresh();
   }
 
   async function onSocial(provider: Provider) {
     setError(null);
-    const result = await authClient.signIn.social({ provider, callbackURL: next });
+    const result = await authClient.signIn.social({
+      provider,
+      callbackURL: next,
+      newUserCallbackURL: `/welcome?next=${encodeURIComponent(next)}`,
+    });
     if (result?.error) setError(result.error.message ?? "Sign-in failed. Try again.");
   }
 

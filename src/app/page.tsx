@@ -5,9 +5,12 @@ import { clientIpHash, readVisitorId } from "@/lib/request";
 import { freeScanAvailable } from "@/lib/scan-service";
 import { ScanForm } from "./scan-form";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-6 py-16">
+      <Suspense fallback={null}>
+        <WelcomeBanner searchParams={searchParams} />
+      </Suspense>
       <section className="flex flex-col gap-6">
         <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">
           Should that old repo be revived, sold or archived?
@@ -71,5 +74,20 @@ async function Allowance() {
       </Link>{" "}
       to buy more ($10 each). Re-scanning an unchanged repo is free.
     </span>
+  );
+}
+
+async function WelcomeBanner({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const sp = await searchParams;
+  if (sp.welcome !== "seller") return null;
+  return (
+    <p role="status" className="rounded-lg border border-amber/30 bg-amber/5 p-4 text-sm">
+      <span className="font-medium">You&apos;re set up to sell.</span> Paste a public repo below. The scan shows what blocks a sale,
+      then you can draft and publish a listing. Have several?{" "}
+      <Link href="/import" className="text-amber underline">
+        Import them from GitHub
+      </Link>
+      .
+    </p>
   );
 }

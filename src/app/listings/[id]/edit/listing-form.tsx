@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CATEGORIES } from "@/lib/categories";
 import type { EditState } from "./actions";
 
 interface Fields {
@@ -9,6 +10,7 @@ interface Fields {
   included: string;
   stack: string;
   blockersNote: string;
+  category: string;
   priceLow: number;
   priceHigh: number;
 }
@@ -49,6 +51,22 @@ export function ListingForm({
       {field("title", "Title", "Up to 90 characters.")}
       {field("summary", "Summary", "One paragraph. Facts from the scan only.", 5)}
       {field("included", "What the buyer gets", "One item per line.", 5)}
+      <div className="flex flex-col gap-1">
+        <label htmlFor="category" className="text-sm font-medium">
+          Category
+        </label>
+        <p id="category-hint" className="text-xs text-bone-muted">
+          Suggested by the scan. Buyers filter the marketplace by it.
+        </p>
+        <select id="category" name="category" defaultValue={initial.category} aria-describedby="category-hint" className={input}>
+          {CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+        {err.category && <p className="text-xs text-amber">{err.category}</p>}
+      </div>
       {field("stack", "Stack")}
       {field("blockersNote", "Known issues", "Shown to buyers. Hiding known blockers misleads them.", 3)}
       <fieldset className="flex flex-col gap-2">

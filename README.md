@@ -11,7 +11,9 @@ Built for Kiroween 2026 (Resurrection category).
 3. **List.** Signed-in owners get an AI-written listing draft (or a template if no model is configured) that may only use facts from the scan. They edit it, confirm the ownership notice and publish a public listing page.
 4. **Sell.** Signed-in buyers send an inquiry, which opens an in-app message thread. The owner tracks each listing on a five-column kanban board (Drafted, Listed, Inquiry, Negotiating, Sold) with private notes.
 5. **Marketplace.** `/marketplace` lists every published project as a tombstone card with search, verdict filter and sorting. Signed-out visitors see the title, stack, verdict, readiness score and blocker count; the price, repo, seller, summary and full listing page are for signed-in members.
-6. **Email.** Password reset, optional email verification, and notifications for new inquiries, messages (at most one per conversation every 15 minutes) and, for admins, new reports. Every notification has a one-click unsubscribe.
+6. **Deals.** Onboarding asks whether you want to sell or buy and which project categories interest you. Buyers request access to a listing's full report by accepting a Mutual NDA and the Buyer Agreement, then message the seller and make structured offers. Sellers approve requests (or let them through automatically), accept or decline offers, and follow a handover checklist once a project is sold. Every agreement is versioned, and each acceptance is listed under Account → Agreements.
+7. **Import and alerts.** Scan many public repos at once from `/import`. Buyers save marketplace searches and get an email when a matching project is listed.
+8. **Email.** Password reset, optional email verification, and notifications for new inquiries, messages (at most one per conversation every 15 minutes) and, for admins, new reports. Every notification has a one-click unsubscribe.
 
 ### Large repos
 
@@ -92,6 +94,10 @@ GitHub and Google sign-in appear only when their client id and secret are set. C
 - Very large repos are sampled: a scan reads up to 10,000 files or 48 MB of text in 35 seconds.
 - Checkout is test mode only. No payment provider is integrated.
 - The ownership check is basic: a "verified" badge appears when the seller signed in with the GitHub account that owns the repo.
+
+## Versions
+
+See [CHANGELOG.md](CHANGELOG.md). Releases are tagged `vX.Y.Z` on `main`. Each release lists the migrations and environment variables it needs, so run `npm run db:migrate` after pulling.
 
 ## Kiro
 

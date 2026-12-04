@@ -4,10 +4,12 @@ import { ListSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { range, shortDate } from "@/lib/format";
+import { money, range, shortDate } from "@/lib/format";
 import { getOwnedListing, listNotes, PIPELINE, PIPELINE_LABELS } from "@/lib/listings";
 import { threadsForListing } from "@/lib/messaging";
-import { addNoteAction, deleteNoteAction, moveCardFormAction } from "../actions";
+import { accessRequestsForListing } from "@/lib/access";
+import { HANDOVER_ITEMS } from "@/lib/handover";
+import { addNoteAction, decideAccessAction, deleteNoteAction, moveCardFormAction, setAutoApproveAction, toggleHandoverAction } from "../actions";
 
 export const metadata: Metadata = { title: "Tracker card · Graveyard Broker", robots: { index: false } };
 
@@ -27,7 +29,8 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
   const owned = await getOwnedListing(user.id, listingId);
   if (!owned) notFound();
   const { listing, stored } = owned;
-  const [notes, threads] = await Promise.all([listNotes(listingId), threadsForListing(user.id, listingId)]);
+  const [notes, threads, requests] = await Promise.all([listNotes(listingId), threadsForListing(user.id, listingId), accessRequestsForListing(user.id, listingId)]);
+  const pendingRequests = requests.filter((r) => r.status === "pending");
 
   return (
     <div className="flex flex-col gap-8">
@@ -66,6 +69,78 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
         </form>
       </header>
 
+      {listing.status === "sold" && (
+        <section aria-labelledby="handover-heading" className="rounded-lg border border-revive/30 bg-slate-raised p-5">
+          <h2 id="handover-heading" className="font-display text-xl font-semibold">
+            Handover checklist
+            <span className="ml-2 text-sm font-normal text-bone-muted">
+              {listing.handover.length} of {HANDOVER_ITEMS.length} done
+            </span>
+          </h2>
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
+            {HANDOVER_ITEMS.map((item) => {
+              const done = listing.handover.includes(item.id);
+              return (
+                <li key={item.id} className={done ? "fix-rise" : undefined}>
+                  <form action={toggleHandoverAction.bind(null, listingId, item.id)} className="flex items-start gap-2">
+                    <SubmitButton role="checkbox" aria-checked={done} className={`mt-0.5 h-5 w-5 shrink-0 rounded border text-xs ${done ? "border-revive bg-revive/20 text-revive" : "border-bone-muted/40"}`}>
+                      {done ? "✓" : ""}
+                      <span className="sr-only">{item.label}</span>
+                    </SubmitButton>
+                    <span className={done ? "text-bone-muted line-through" : ""}>{item.label}</span>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="access-heading">
+        <h2 id="access-heading" className="font-display text-xl font-semibold">
+          Access requests{pendingRequests.length > 0 && <span className="ml-2 rounded-full bg-amber px-2 text-sm text-slate">{pendingRequests.length} waiting</span>}
+        </h2>
+        <p className="text-sm text-bone-muted">
+          Buyers accept the Mutual NDA and Buyer Agreement before they see the full report or message you.
+        </p>
+        <form action={setAutoApproveAction.bind(null, listingId, !listing.autoApprove)} className="mt-2">
+          <SubmitButton pendingLabel="Saving…" role="switch" aria-checked={listing.autoApprove} className="rounded border border-bone-muted/30 px-3 py-1.5 text-sm">
+            Approve requests automatically: {listing.autoApprove ? "On" : "Off"}
+          </SubmitButton>
+        </form>
+        {requests.length === 0 ? (
+          <p className="mt-3 text-sm text-bone-muted">No requests yet.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col divide-y divide-bone-muted/10 rounded-lg border border-bone-muted/15">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 p-4 text-sm">
+                <span className="flex-1">
+                  <span className="font-medium">{r.buyerName}</span>
+                  <span className="ml-2 text-xs text-bone-muted">{shortDate(r.createdAt)}</span>
+                  {r.note && <span className="block whitespace-pre-wrap text-bone-muted">{r.note}</span>}
+                </span>
+                {r.status === "pending" ? (
+                  <>
+                    <form action={decideAccessAction.bind(null, listingId, r.id, true)}>
+                      <SubmitButton pendingLabel="Approving…" className="rounded bg-revive/20 px-3 py-1.5 text-xs font-medium text-revive">
+                        Approve
+                      </SubmitButton>
+                    </form>
+                    <form action={decideAccessAction.bind(null, listingId, r.id, false)}>
+                      <SubmitButton pendingLabel="Declining…" className="rounded border border-bone-muted/30 px-3 py-1.5 text-xs">
+                        Decline
+                      </SubmitButton>
+                    </form>
+                  </>
+                ) : (
+                  <span className={`text-xs ${r.status === "approved" ? "text-revive" : "text-bone-muted"}`}>{r.status === "approved" ? "Approved" : "Declined"}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section aria-labelledby="buyers-heading">
         <h2 id="buyers-heading" className="font-display text-xl font-semibold">
           Buyers ({threads.length})
@@ -78,7 +153,13 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
               <li key={t.id}>
                 <Link href={`/messages/${t.id}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-slate-raised">
                   <span className="flex-1 font-medium">{t.buyerName}</span>
-                  {t.offer && <span className="text-sm text-bone-muted">Offer: {t.offer}</span>}
+                  {t.acceptedOffer ? (
+                    <span className="rounded border border-revive/50 px-1.5 text-xs text-revive">Accepted {money(t.acceptedOffer)}</span>
+                  ) : t.openOffer ? (
+                    <span className="rounded border border-amber/50 px-1.5 text-xs text-amber">Open offer {money(t.openOffer)}</span>
+                  ) : (
+                    t.offer && <span className="text-sm text-bone-muted">Range given: {t.offer}</span>
+                  )}
                   {t.unread > 0 && <span className="rounded-full bg-amber px-2 text-xs font-semibold text-slate">{t.unread} new</span>}
                   <span className="text-xs text-bone-muted">{shortDate(t.lastMessageAt)}</span>
                 </Link>

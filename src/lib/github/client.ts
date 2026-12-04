@@ -285,3 +285,56 @@ export async function fetchSnapshot(head: RepoHead, opts: SnapshotOptions): Prom
     strategy,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Repo picker (v0.7.0): a user's public repos. Uses the server's read-only
+// token; never the user's OAuth token, so no extra GitHub permissions.
+// ---------------------------------------------------------------------------
+
+export interface UserRepo {
+  name: string;
+  fullName: string;
+  url: string;
+  description: string | null;
+  pushedAt: string;
+  stars: number;
+  language: string | null;
+  fork: boolean;
+  archived: boolean;
+}
+
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+
+export function isGithubLogin(v: unknown): v is string {
+  return typeof v === "string" && LOGIN.test(v);
+}
+
+/** GitHub login for a numeric account id (from GitHub sign-in). */
+export async function loginForGithubId(id: string): Promise<string | null> {
+  if (!/^\d{1,20}$/.test(id)) return null;
+  try {
+    const u = (await (await gh(`/user/${id}`)).json()) as { login?: string };
+    return isGithubLogin(u.login) ? u.login : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Up to 100 public, non-fork repos owned by `login`, most recently pushed first. */
+export async function listUserRepos(login: string): Promise<UserRepo[]> {
+  if (!isGithubLogin(login)) throw new GitHubError("not_found", "That isn't a valid GitHub username.");
+  const rows = (await (await gh(`/users/${login}/repos?type=owner&sort=pushed&per_page=100`)).json()) as Record<string, unknown>[];
+  return rows
+    .filter((r) => !r.private)
+    .map((r) => ({
+      name: String(r.name),
+      fullName: String(r.full_name),
+      url: String(r.html_url),
+      description: (r.description as string | null) ?? null,
+      pushedAt: String(r.pushed_at ?? r.updated_at),
+      stars: Number(r.stargazers_count ?? 0),
+      language: (r.language as string | null) ?? null,
+      fork: Boolean(r.fork),
+      archived: Boolean(r.archived),
+    }));
+}

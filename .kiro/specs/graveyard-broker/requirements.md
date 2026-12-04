@@ -209,6 +209,54 @@ Note: repos are public on GitHub, so this gate encourages sign-up rather than ke
 3. Navigation links SHALL show the current page and a pending hint.
 4. All of it SHALL respect reduced motion.
 
+### FR-27 Onboarding (S)
+
+Added 4 Dec 2026 (v0.5.0).
+
+1. After sign-up the system SHALL ask "What do you want to do?" (sell, buy, both), then which project categories apply, with search and a selected count. Both steps can be skipped.
+2. Sellers SHALL land on the scan page; buyers on the marketplace (filtered when exactly one category was chosen). A safe `next` path SHALL take precedence.
+
+### FR-28 Project categories (S)
+
+1. Each listing SHALL have one category from a fixed list. The scanner SHALL suggest it; the seller SHALL be able to change it. The marketplace SHALL filter by it, and it is public teaser information.
+
+### FR-29 Structured offers (S)
+
+1. Either party in a thread SHALL be able to make an offer with an amount ($1 to $1,000,000, whole dollars), optional terms and an expiry of 3, 7, 14 or 30 days.
+2. The other party SHALL accept or decline an open offer; the sender SHALL be able to withdraw it. A new offer from the same person replaces their open one. Expired offers can't be accepted.
+3. Accepting SHALL move the listing's card to Negotiating unless it is Sold. No new offers once a card is Sold.
+4. Every offer change SHALL appear in the conversation and follow the message email rules. An offer is not a contract, and the app does not handle payment.
+
+### FR-30 Versioned agreements (S)
+
+Added 4 Dec 2026 (v0.6.0).
+
+1. The system SHALL publish Terms of Use, a Seller Agreement, a Buyer Agreement, a Mutual NDA and a Privacy Policy, each with a version derived from its text and an effective date, and every version SHALL stay viewable and downloadable.
+2. The system SHALL record each acceptance (user, document, version, time, hashed IP) and list them on Account → Agreements.
+3. Terms of Use SHALL be accepted at onboarding; Seller Agreement and Mutual NDA before publishing; Buyer Agreement and Mutual NDA before requesting access. Acceptance SHALL be checked on the server, and a new version SHALL be accepted again.
+
+### FR-31 NDA-gated access (S)
+
+1. Signed-in buyers SHALL request access to a listing's full condition report and messaging, accepting the Buyer Agreement and Mutual NDA.
+2. Requests SHALL be approved automatically unless the seller turns that off for the listing; then the seller SHALL approve or decline. Both sides are emailed.
+3. Inquiries SHALL require approved access, checked on the server.
+
+### FR-32 Import from GitHub (S)
+
+Added 4 Dec 2026 (v0.7.0).
+
+1. `/import` SHALL list up to 100 public, owned repos for the signed-in user's GitHub account or a given username, using the server's read-only token only.
+2. The user SHALL select up to 10 and scan them in sequence through the normal scan endpoint (same credits, cache and rate limits), with per-repo progress; the batch stops when credits run out.
+
+### FR-33 Saved searches (S)
+
+1. Members SHALL save up to 10 marketplace searches (text, category, verdict).
+2. WHEN a listing is published for the first time THEN each user with a matching search (other than the seller, with notifications on) SHALL get one email.
+
+### FR-34 Handover checklist (C)
+
+1. Cards in Sold SHALL show an eight-step handover checklist with progress, visible only to the owner.
+
 ## Non-functional requirements
 
 - NFR-01: A scan of a repo under 500 files completes in under 60 seconds. Larger repos also complete inside 60 seconds, sampled if needed.

@@ -22,7 +22,10 @@ export default function GraveyardPage() {
         <Link href="/marketplace" className="text-amber underline">
           marketplace
         </Link>
-        .
+        .{" "}
+        <Link href="/import" className="text-amber underline">
+          Import repos from GitHub
+        </Link>
       </p>
       <Reveal label="Digging up your repos" fallback={<div className="mt-6"><CardGridSkeleton count={6} tombstone /></div>}>
         <Tombstones />

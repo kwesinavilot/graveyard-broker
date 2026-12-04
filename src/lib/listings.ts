@@ -4,7 +4,10 @@ import { and, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-o
 import { z } from "zod";
 import { db } from "@/db";
 import { accounts, listingNotes, listings, messages, repos, scans, threads, users } from "@/db/schema";
+import { isCategoryId } from "@/lib/categories";
+import { isHandoverId, toggleHandover } from "@/lib/handover";
 import { generateListingDraft } from "@/lib/llm/generate";
+import { alertSavedSearches } from "@/lib/saved-searches";
 import type { StoredScan } from "@/lib/scan-service";
 
 // Listings (FR-11, FR-12, FR-16) and the kanban tracker (FR-14).
@@ -74,6 +77,7 @@ export async function createListingFromScan(userId: string, scanId: string) {
       included: draft.included,
       stack: draft.stack,
       blockersNote: draft.blockersNote,
+      category: isCategoryId(stored.report.suggestedCategory) ? stored.report.suggestedCategory : "other",
       priceLow: stored.range.low,
       priceHigh: stored.range.high,
       generations: 1,
@@ -117,6 +121,7 @@ export const listingFieldsSchema = z
     included: z.string().trim().max(1500),
     stack: z.string().trim().max(300),
     blockersNote: z.string().trim().max(1500),
+    category: z.string().refine(isCategoryId, "Choose a category."),
     priceLow: z.coerce.number().int().min(0).max(1_000_000),
     priceHigh: z.coerce.number().int().min(1).max(1_000_000),
   })
@@ -141,6 +146,7 @@ export async function publishListing(userId: string, listingId: string) {
       status: owned.status === "drafted" ? "listed" : owned.status,
     })
     .where(eq(listings.id, listingId));
+  alertSavedSearches(listingId);
   return true;
 }
 
@@ -242,4 +248,11 @@ export async function isVerifiedGithubOwner(userId: string, githubOwnerId: strin
     .from(accounts)
     .where(and(eq(accounts.userId, userId), eq(accounts.providerId, "github"), eq(accounts.accountId, githubOwnerId)));
   return Boolean(row);
+}
+
+export async function toggleHandoverItem(userId: string, listingId: string, item: string): Promise<boolean> {
+  const owned = await ownedListing(userId, listingId);
+  if (!owned || !isHandoverId(item)) return false;
+  await db.update(listings).set({ handover: toggleHandover(owned.handover, item) }).where(eq(listings.id, listingId));
+  return true;
 }

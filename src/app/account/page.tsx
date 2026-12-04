@@ -1,10 +1,12 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { SubmitButton } from "@/components/submit-button";
 import { FormSkeleton, Reveal } from "@/components/skeleton";
 import { MotionToggle } from "@/components/motion-toggle";
 import { requireUser } from "@/lib/auth/session";
 import { emailConfigured } from "@/lib/email";
-import { deleteAccountAction, setNotificationsAction } from "./actions";
+import { listSavedSearches } from "@/lib/saved-searches";
+import { deleteAccountAction, deleteSavedSearchAction, setNotificationsAction } from "./actions";
 
 export const metadata: Metadata = { title: "Account · Graveyard Broker", robots: { index: false } };
 
@@ -34,6 +36,12 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
           <dd>{user.credits}</dd>
         </dl>
         <p className="mt-3 text-xs text-bone-muted">Your email is never shown on public listing pages or to buyers.</p>
+        <Link href="/welcome?next=/account" className="mt-3 inline-block text-sm text-amber underline">
+          Change what you buy or sell
+        </Link>
+        <Link href="/account/agreements" className="mt-1 block text-sm text-amber underline">
+          Agreements you&apos;ve accepted
+        </Link>
       </section>
 
       <section aria-labelledby="email-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
@@ -56,6 +64,8 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
         </form>
         {!emailConfigured() && <p className="mt-2 text-xs text-amber">Email isn&apos;t set up on this deployment yet, so nothing is sent.</p>}
       </section>
+
+      <SavedSearches userId={user.id} />
 
       <section aria-labelledby="motion-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
         <h2 id="motion-heading" className="font-display text-xl font-semibold">
@@ -88,5 +98,43 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
         </form>
       </section>
     </div>
+  );
+}
+
+async function SavedSearches({ userId }: { userId: string }) {
+  const searches = await listSavedSearches(userId);
+  return (
+    <section aria-labelledby="searches-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
+      <h2 id="searches-heading" className="font-display text-xl font-semibold">
+        Saved searches
+      </h2>
+      <p className="mt-1 text-sm text-bone-muted">We email you when a new listing matches. Save one from the marketplace.</p>
+      {searches.length === 0 ? (
+        <p className="mt-3 text-sm text-bone-muted">
+          None yet.{" "}
+          <Link href="/marketplace" className="text-amber underline">
+            Browse the marketplace
+          </Link>
+        </p>
+      ) : (
+        <ul className="mt-3 flex flex-col gap-2 text-sm">
+          {searches.map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-3">
+              <Link
+                href={`/marketplace?${new URLSearchParams({ ...(s.q && { q: s.q }), ...(s.category && { category: s.category }), ...(s.verdict && { verdict: s.verdict }) }).toString()}`}
+                className="hover:text-amber"
+              >
+                {s.label}
+              </Link>
+              <form action={deleteSavedSearchAction.bind(null, s.id)}>
+                <SubmitButton pendingLabel="Deleting…" className="text-xs text-bone-muted underline hover:text-amber">
+                  Delete<span className="sr-only"> saved search {s.label}</span>
+                </SubmitButton>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

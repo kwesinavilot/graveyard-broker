@@ -5,6 +5,7 @@ import { dependencyFindings, type ParsedDeps } from "./deps";
 import { scanHygiene } from "./hygiene";
 import { scanLicense } from "./license";
 import { redactText, scanSecrets } from "./secrets";
+import { suggestCategory } from "./category";
 import { detectStack } from "./stack";
 import type { DependencyIntel, Fact, Finding, RepoSnapshot, ScanReport } from "./types";
 
@@ -93,6 +94,7 @@ export function buildReport(
       forks: meta.forks,
     },
     stack,
+    suggestedCategory: suggestCategory(snapshot.tree.map((t) => t.path), snapshot.files, parsed.dependencies, meta.languages),
     languages: meta.languages,
     license: license.info,
     hygiene: hygiene.signals,

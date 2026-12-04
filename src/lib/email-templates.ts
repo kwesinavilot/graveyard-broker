@@ -149,3 +149,38 @@ export function newReportMessage(p: { to: string; userId: string; targetType: st
     unsubscribe: unsubscribeUrl(p.userId),
   });
 }
+
+export function accessRequestedMessage(p: { to: string; userId: string; buyerName: string; listingTitle: string; note: string; listingId: string }): EmailMessage {
+  return render(p.to, `${p.buyerName} asked to see ${p.listingTitle}`, {
+    heading: `${p.buyerName} wants to see the full details of ${p.listingTitle}`,
+    paragraphs: ["They accepted the Mutual NDA and the Buyer Agreement. Approve to let them see the full condition report and message you."],
+    quote: p.note ? excerpt(p.note) : undefined,
+    action: { label: "Review the request", url: appUrl(`/tracker/${p.listingId}`) },
+    footer: "You're getting this because someone asked to see your listing.",
+    unsubscribe: unsubscribeUrl(p.userId),
+  });
+}
+
+export function accessDecidedMessage(p: { to: string; userId: string; listingTitle: string; approved: boolean; slug: string }): EmailMessage {
+  return render(p.to, p.approved ? `You can now see ${p.listingTitle}` : `Your request for ${p.listingTitle} was declined`, {
+    heading: p.approved ? "Request approved" : "Request declined",
+    paragraphs: [
+      p.approved
+        ? `The seller approved your request. You can now read the full condition report for ${p.listingTitle} and message the seller.`
+        : `The seller declined your request to see ${p.listingTitle}. Other listings are on the marketplace.`,
+    ],
+    action: p.approved ? { label: "Open the listing", url: appUrl(`/l/${p.slug}`) } : { label: "Browse the marketplace", url: appUrl("/marketplace") },
+    footer: "You're getting this because you asked to see a listing.",
+    unsubscribe: unsubscribeUrl(p.userId),
+  });
+}
+
+export function savedSearchAlertMessage(p: { to: string; userId: string; listingTitle: string; category: string; searches: string[]; slug: string }): EmailMessage {
+  return render(p.to, `New listing: ${p.listingTitle}`, {
+    heading: `${p.listingTitle} was just listed`,
+    paragraphs: [`Category: ${p.category}.`, `It matches your saved ${p.searches.length === 1 ? "search" : "searches"}: ${p.searches.join("; ")}.`],
+    action: { label: "See the listing", url: appUrl(`/l/${p.slug}`) },
+    footer: "You're getting this because you saved a marketplace search. Manage saved searches on your account page.",
+    unsubscribe: unsubscribeUrl(p.userId),
+  });
+}

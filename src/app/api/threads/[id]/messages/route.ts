@@ -19,7 +19,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/threads/[id]
   const rows = await listMessages(user.id, id, after);
   if (!rows) return json({ error: "Thread not found." }, 404);
   return json({
-    messages: rows.map((m) => ({ id: m.id, mine: m.senderId === user.id, body: m.body, createdAt: m.createdAt, read: Boolean(m.readAt) })),
+    messages: rows.map((m) => ({ id: m.id, mine: m.senderId === user.id, body: m.body, kind: m.kind, createdAt: m.createdAt, read: Boolean(m.readAt) })),
   });
 }
 

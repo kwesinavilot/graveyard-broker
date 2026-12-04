@@ -1,7 +1,8 @@
 import "server-only";
 import { and, asc, desc, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { listings, messages, threads, users } from "@/db/schema";
+import { listings, messages, offers, threads, users } from "@/db/schema";
+import { accessState } from "./access";
 import { notifyThread, resetThreadNotification } from "./notifications";
 
 // In-app messaging (FR-13, FR-21). Only the thread's buyer and the listing's
@@ -17,6 +18,8 @@ export async function startInquiry(buyerId: string, listingId: string, body: str
   const [listing] = await db.select().from(listings).where(eq(listings.id, listingId));
   if (!listing || !listing.publishedAt || listing.takenDownAt) return { ok: false, error: "This listing is not available." };
   if (listing.ownerId === buyerId) return { ok: false, error: "You can't send an inquiry to your own listing." };
+  // v0.6.0: messaging needs approved access (NDA accepted, seller approved).
+  if ((await accessState(buyerId, listing)) !== "approved") return { ok: false, error: "Request access to this listing first." };
 
   const threadId = await db.transaction(async (tx) => {
     const [thread] = await tx
@@ -38,7 +41,7 @@ export async function startInquiry(buyerId: string, listingId: string, body: str
   return { ok: true, threadId };
 }
 
-async function threadForParticipant(userId: string, threadId: string) {
+export async function threadForParticipant(userId: string, threadId: string) {
   if (!/^[0-9a-f-]{36}$/.test(threadId)) return null;
   const [row] = await db
     .select({ thread: threads, listing: listings })
@@ -61,7 +64,7 @@ export async function listMessages(userId: string, threadId: string, after?: Dat
   const row = await threadForParticipant(userId, threadId);
   if (!row) return null;
   const rows = await db
-    .select({ id: messages.id, senderId: messages.senderId, body: messages.body, createdAt: messages.createdAt, readAt: messages.readAt })
+    .select({ id: messages.id, senderId: messages.senderId, body: messages.body, kind: messages.kind, createdAt: messages.createdAt, readAt: messages.readAt })
     .from(messages)
     .where(after ? and(eq(messages.threadId, threadId), gt(messages.createdAt, after)) : eq(messages.threadId, threadId))
     .orderBy(asc(messages.createdAt))
@@ -77,11 +80,11 @@ export async function listMessages(userId: string, threadId: string, after?: Dat
   return rows;
 }
 
-export async function postMessage(userId: string, threadId: string, body: string) {
+export async function postMessage(userId: string, threadId: string, body: string, kind: "text" | "event" = "text") {
   const row = await threadForParticipant(userId, threadId);
   if (!row) return null;
   if (row.listing.takenDownAt) return null;
-  const [msg] = await db.insert(messages).values({ threadId, senderId: userId, body }).returning();
+  const [msg] = await db.insert(messages).values({ threadId, senderId: userId, body, kind }).returning();
   await db.update(threads).set({ lastMessageAt: new Date() }).where(eq(threads.id, threadId));
   notifyThread({ threadId, senderId: userId, body, inquiry: false });
   return msg;
@@ -101,6 +104,8 @@ export async function listThreads(userId: string) {
       buyerId: threads.buyerId,
       buyerName: users.name,
       unread: sql<number>`(select count(*)::int from ${messages} m where m.thread_id = ${threads.id} and m.read_at is null and m.sender_id <> ${userId})`,
+      openOffer: sql<number | null>`(select o.amount from ${offers} o where o.thread_id = ${threads.id} and o.status = 'pending' and o.expires_at > now() order by o.created_at desc limit 1)`,
+      acceptedOffer: sql<number | null>`(select o.amount from ${offers} o where o.thread_id = ${threads.id} and o.status = 'accepted' order by o.responded_at desc limit 1)`,
     })
     .from(threads)
     .innerJoin(listings, eq(listings.id, threads.listingId))
