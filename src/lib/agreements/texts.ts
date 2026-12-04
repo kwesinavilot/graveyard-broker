@@ -176,7 +176,7 @@ We use hosting (Vercel), a database (Neon), email (Resend), GitHub's API to read
 
 ## Your choices
 Turn off notification emails on your account page. Delete your account and data from the account page at any time.`,
-      },,
+      },
       {
         effective: "2026-12-05",
         body: `${DRAFT_NOTE}
@@ -185,7 +185,6 @@ Turn off notification emails on your account page. Delete your account and data 
 - Account details: name, email, and your sign-in method.
 - What you create: scans, listings, messages, offers, notes and access requests.
 - Basic security data: hashed IP addresses for rate limits and the free-scan check.
-
 - Anonymous page-view counts through Vercel Web Analytics: the page address (without anything after the "?"), referrer, country, browser and device type. It uses no cookies and doesn't identify you.
 
 ## What we don't collect
