@@ -20,6 +20,10 @@ Built for Kiroween 2026 (Resurrection category). Deadline: 4 December 2026, 22:0
 - The tracker is a kanban board with one card per listing. The owner moves cards by hand; the app moves a card only on publish and on the first inquiry.
 - Negotiation happens in in-app message threads (one per buyer per listing). The app cannot see deals made elsewhere; owners record those as notes.
 
+## Verdicts are for owners
+
+The revive / sell / archive verdict is advice to the repo owner. Never show it to buyers (marketplace, listing pages, alerts, listing text). Buyers get the readiness score, blockers and the condition report.
+
 ## What it is not
 
 - Not escrow or payments. Checkout is test mode only.

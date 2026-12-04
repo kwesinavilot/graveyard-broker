@@ -1,3 +1,5 @@
+import { Notice } from "@/components/notice";
+import { readNotice } from "@/lib/notice";
 import type { Metadata } from "next";
 import { SubmitButton } from "@/components/submit-button";
 import { FormSkeleton, Reveal } from "@/components/skeleton";
@@ -30,7 +32,7 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/listings/[id]/e
   if (!owned) notFound();
   const { listing, stored } = owned;
   const regenerationsLeft = MAX_GENERATIONS - listing.generations;
-  const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 200) : null;
+  const notice = readNotice(sp);
   const live = Boolean(listing.publishedAt) && !listing.takenDownAt;
 
   return (
@@ -56,11 +58,7 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/listings/[id]/e
         </div>
       </header>
 
-      {notice && (
-        <p role="status" className="rounded border border-amber/40 bg-amber/10 p-3 text-sm">
-          {notice}
-        </p>
-      )}
+      {notice && <Notice message={notice.message} tone={notice.tone} />}
       {listing.takenDownAt && (
         <p role="alert" className="rounded border border-red-400/40 bg-red-400/10 p-3 text-sm">
           This listing was taken down after a report and can&apos;t be republished. Contact support if you think this is a mistake.

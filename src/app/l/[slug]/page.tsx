@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Notice } from "@/components/notice";
 import { Bone, Reveal } from "@/components/skeleton";
+import { readNotice } from "@/lib/notice";
 import { categoryLabel } from "@/lib/categories";
-import { SeverityBadge, VerdictBadge } from "@/components/verdict-badge";
+import { SeverityBadge } from "@/components/verdict-badge";
 import { getCurrentUser } from "@/lib/auth/session";
 import { range as fmtRange, relativeDays, shortDate } from "@/lib/format";
 import { getPublicListing } from "@/lib/listings";
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Prom
   // Metadata is public, so it carries only teaser-level facts.
   return {
     title: `${data.listing.title} · Graveyard Broker`,
-    description: `A ${data.stored.verdict.verdict} verdict project with a readiness score of ${data.stored.verdict.score.total}/100. Sign up to see the details.`,
+    description: `A project with a readiness score of ${data.stored.verdict.score.total}/100 and a condition report. Sign up to see the details.`,
   };
 }
 
@@ -38,7 +40,7 @@ export default function ListingPage({ params, searchParams }: PageProps<"/l/[slu
 async function Listing({ params, searchParams }: Pick<PageProps<"/l/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
   const sp = await searchParams;
-  const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 200) : null;
+  const notice = readNotice(sp);
   const data = await getPublicListing(slug);
   if (!data) notFound();
   const { listing, stored, ownerName, ownerId, verifiedOwner } = data;
@@ -51,7 +53,6 @@ async function Listing({ params, searchParams }: Pick<PageProps<"/l/[slug]">, "p
         slug={slug}
         title={listing.title}
         category={categoryLabel(listing.category)}
-        verdict={verdict.verdict}
         score={verdict.score.total}
         stack={report.stack.slice(0, 4)}
         days={report.hygiene.daysSinceLastPush}
@@ -66,11 +67,7 @@ async function Listing({ params, searchParams }: Pick<PageProps<"/l/[slug]">, "p
 
   return (
     <>
-    {notice && (
-      <p role="status" className="mb-6 rounded border border-amber/40 bg-amber/10 p-3 text-sm">
-        {notice}
-      </p>
-    )}
+    {notice && <Notice message={notice.message} tone={notice.tone} className="mb-6" />}
     <article className="grid gap-10 lg:grid-cols-[1fr_22rem]">
       <div className="flex flex-col gap-8">
         <header>
@@ -123,7 +120,6 @@ async function Listing({ params, searchParams }: Pick<PageProps<"/l/[slug]">, "p
             From an automated scan of commit {report.repo.commitSha.slice(0, 7)} on {shortDate(report.scannedAt)}. It shows what was found, not a guarantee.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
-            <VerdictBadge verdict={verdict.verdict} />
             <span>
               Readiness <span className="font-mono">{verdict.score.total}/100</span>
             </span>
@@ -278,7 +274,7 @@ function ListingSkeleton() {
   );
 }
 
-function Teaser(p: { slug: string; title: string; category: string; verdict: "revive" | "sell" | "archive"; score: number; stack: string[]; days: number; blockers: number }) {
+function Teaser(p: { slug: string; title: string; category: string; score: number; stack: string[]; days: number; blockers: number }) {
   const next = encodeURIComponent(`/l/${p.slug}`);
   return (
     <article className="mx-auto flex max-w-2xl flex-col items-center gap-5 rounded-t-[4rem] border border-bone-muted/25 bg-slate-raised px-6 pb-10 pt-12 text-center">
@@ -288,7 +284,6 @@ function Teaser(p: { slug: string; title: string; category: string; verdict: "re
       <p className="text-xs uppercase tracking-wide text-amber">{p.category}</p>
       <h1 className="font-display text-4xl font-semibold">{p.title}</h1>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <VerdictBadge verdict={p.verdict} />
         <span>
           Readiness <span className="font-mono">{p.score}/100</span>
         </span>

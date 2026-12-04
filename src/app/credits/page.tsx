@@ -4,6 +4,7 @@ import { FormSkeleton, Reveal } from "@/components/skeleton";
 import type { Metadata } from "next";
 import { db } from "@/db";
 import { creditEvents } from "@/db/schema";
+import { Notice } from "@/components/notice";
 import { requireUser } from "@/lib/auth/session";
 import { shortDate } from "@/lib/format";
 import { testCheckoutAction } from "./actions";
@@ -38,11 +39,7 @@ async function Credits({ searchParams }: Pick<PageProps<"/credits">, "searchPara
 
   return (
     <div className="mt-6 flex flex-col gap-8">
-      {notice && (
-        <p role="status" className="rounded border border-amber/40 bg-amber/10 p-3 text-sm">
-          {notice}
-        </p>
-      )}
+      {notice && <Notice message={notice} tone={n.startsWith("bought-") ? "success" : "error"} />}
       <section className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
         <p className="font-display text-4xl font-semibold">{user.credits}</p>
         <p className="text-sm text-bone-muted">

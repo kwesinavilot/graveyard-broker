@@ -1,3 +1,5 @@
+import { Notice } from "@/components/notice";
+import { readNotice } from "@/lib/notice";
 import type { Metadata } from "next";
 import { ThreadSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
@@ -27,7 +29,7 @@ async function Thread({ params, searchParams }: Pick<PageProps<"/messages/[threa
   const data = await getThread(user.id, threadId);
   if (!data) notFound();
   const [rows, offers] = await Promise.all([listMessages(user.id, threadId).then((r) => r ?? []), listOffers(user.id, threadId)]);
-  const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 200) : null;
+  const notice = readNotice(sp);
   const initial = rows.map((m) => ({
     id: m.id,
     mine: m.senderId === user.id,
@@ -71,11 +73,7 @@ async function Thread({ params, searchParams }: Pick<PageProps<"/messages/[threa
       <p className="text-xs text-bone-muted">
         Keep negotiation here so both sides have a record. Graveyard Broker does not handle payment; never send money or credentials through chat.
       </p>
-      {notice && (
-        <p role="status" className="rounded border border-amber/40 bg-amber/10 p-3 text-sm">
-          {notice}
-        </p>
-      )}
+      {notice && <Notice message={notice.message} tone={notice.tone} />}
       <OffersPanel threadId={threadId} offers={offers} otherName={data.otherName} closed={Boolean(data.listing.takenDownAt) || data.listing.status === "sold"} />
       <ThreadView threadId={threadId} otherName={data.otherName} initial={initial} />
     </div>

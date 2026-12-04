@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Notice } from "@/components/notice";
 import { CardGridSkeleton, Reveal } from "@/components/skeleton";
+import { readNotice } from "@/lib/notice";
 import { PendingLink } from "@/components/nav-link";
-import { VerdictBadge } from "@/components/verdict-badge";
 import { getCurrentUser } from "@/lib/auth/session";
 import { range, relativeDays } from "@/lib/format";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
@@ -39,13 +40,12 @@ function str(v: string | string[] | undefined): string | undefined {
 async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchParams">) {
   const sp = await searchParams;
   const user = await getCurrentUser();
-  const query: MarketQuery = { q: str(sp.q), verdict: str(sp.verdict), category: str(sp.category), sort: str(sp.sort), page: str(sp.page) };
+  const query: MarketQuery = { q: str(sp.q), category: str(sp.category), sort: str(sp.sort), page: str(sp.page) };
   const res = await marketplace(query, Boolean(user));
   const input = "rounded-md border border-bone-muted/40 bg-slate-raised px-3 py-2 text-sm";
   const pageHref = (p: number) => {
     const params = new URLSearchParams();
     if (res.q) params.set("q", res.q);
-    if (res.verdict) params.set("verdict", res.verdict);
     if (res.category) params.set("category", res.category);
     if (res.sort !== "newest") params.set("sort", res.sort);
     if (p > 1) params.set("page", String(p));
@@ -94,17 +94,6 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="verdict" className="text-sm">
-            Verdict
-          </label>
-          <select id="verdict" name="verdict" defaultValue={res.verdict ?? ""} className={input}>
-            <option value="">Any</option>
-            <option value="sell">Sell</option>
-            <option value="revive">Revive</option>
-            <option value="archive">Archive</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
           <label htmlFor="sort" className="text-sm">
             Sort
           </label>
@@ -120,21 +109,17 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
         </button>
       </form>
 
-      {typeof sp.notice === "string" && (
-        <p role="status" className="rounded border border-amber/40 bg-amber/10 p-3 text-sm">
-          {sp.notice.slice(0, 200)}
-        </p>
-      )}
+      {readNotice(sp) && <Notice message={readNotice(sp)!.message} tone={readNotice(sp)!.tone} />}
       {user && (
-        <form action={saveSearchAction.bind(null, { q: res.q, category: res.category ?? "", verdict: res.verdict ?? "" })} className="-mt-4">
+        <form action={saveSearchAction.bind(null, { q: res.q, category: res.category ?? "" })} className="-mt-4">
           <SubmitButton pendingLabel="Saving…" className="text-sm text-amber underline">
-            <span aria-hidden="true">🔔 </span>Email me when new projects match {res.q || res.category || res.verdict ? "this search" : "(all new listings)"}
+            <span aria-hidden="true">🔔 </span>Email me when new projects match {res.q || res.category ? "this search" : "(all new listings)"}
           </SubmitButton>
         </form>
       )}
       <p className="text-sm text-bone-muted" aria-live="polite">
         {res.total === 0 ? "No listings match." : `${res.total} ${res.total === 1 ? "listing" : "listings"}`}
-        {(res.q || res.verdict || res.category) && (
+        {(res.q || res.category) && (
           <>
             {" · "}
             <Link href="/marketplace" className="text-amber underline">
@@ -148,7 +133,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
         <div className="rounded-lg border border-bone-muted/15 bg-slate-raised p-10 text-center">
           <p className="font-display text-xl">The graveyard is quiet.</p>
           <p className="mt-2 text-sm text-bone-muted">
-            {res.q || res.verdict || res.category ? "Try a broader search." : "No projects are listed yet."}{" "}
+            {res.q || res.category ? "Try a broader search." : "No projects are listed yet."}{" "}
             <Link href="/" className="text-amber underline">
               Scan and list one of yours
             </Link>
@@ -179,7 +164,6 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
                   )}
                   <span className="text-xs italic text-bone-muted">Last commit {relativeDays(item.daysSinceLastPush)}</span>
                   <span className="flex flex-wrap items-center justify-center gap-2">
-                    <VerdictBadge verdict={item.verdict} />
                     <span className="text-sm">
                       Readiness <span className="font-mono">{item.score}/100</span>
                     </span>

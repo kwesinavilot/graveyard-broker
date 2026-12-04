@@ -1,3 +1,5 @@
+import { Notice } from "@/components/notice";
+import { readNotice } from "@/lib/notice";
 import { desc, eq } from "drizzle-orm";
 import { SubmitButton } from "@/components/submit-button";
 import { FormSkeleton, Reveal } from "@/components/skeleton";
@@ -27,7 +29,7 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
 async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
   await requireAdmin();
   const sp = await searchParams;
-  const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 300) : null;
+  const notice = readNotice(sp);
   const encryptionReady = Boolean(process.env.SETTINGS_ENCRYPTION_KEY);
   const [keys, active, openReports] = await Promise.all([
     encryptionReady ? listProviderKeys() : Promise.resolve([]),
@@ -45,11 +47,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
 
   return (
     <div className="mt-6 flex flex-col gap-10">
-      {notice && (
-        <p role="status" className="rounded border border-amber/40 bg-amber/10 p-3 text-sm">
-          {notice}
-        </p>
-      )}
+      {notice && <Notice message={notice.message} tone={notice.tone} />}
 
       <section aria-labelledby="model-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
         <h2 id="model-heading" className="font-display text-xl font-semibold">

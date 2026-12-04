@@ -4,6 +4,17 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-05
+
+### Changed
+- Buyers no longer see a project's verdict (revive, sell or archive). The verdict is advice to the owner, and on a listing it reads as a judgement of the project ("Archive") rather than condition information. Buyers still see the readiness score, blockers and the condition report. Removed from marketplace cards, the verdict filter, listing pages and their teaser, page metadata, the landing page's "Top picks" and saved searches. Verdict data is no longer sent to buyers' browsers at all.
+- AI listing drafts must not mention the verdict in buyer-facing text; sentences that do are dropped. The owner-only verdict explanation is unchanged.
+- Confirmation messages ("Access granted…", "Offer sent.", "Published…") fade out after 6 seconds, pausing while hovered or focused, and have a close button. Error messages stay until dismissed. Both are removed from the address bar, so refreshing or sharing the page doesn't show them again.
+
+### Notes
+- No migration. No new environment variables.
+- Saved searches that included a verdict keep working; the verdict part is ignored.
+
 ## [0.9.0] - 2026-12-05
 
 ### Changed
@@ -145,7 +156,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.6.0...v0.7.0
