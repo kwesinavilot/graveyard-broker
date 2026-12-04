@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { SiteAnalytics } from "@/components/analytics";
 import { MotionPreference } from "@/components/motion-toggle";
 import { SiteHeader } from "@/components/site-header";
 import { version } from "../../package.json";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </a>
           </div>
         </footer>
+        <SiteAnalytics />
       </body>
     </html>
   );

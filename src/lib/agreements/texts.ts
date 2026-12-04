@@ -177,6 +177,30 @@ We use hosting (Vercel), a database (Neon), email (Resend), GitHub's API to read
 ## Your choices
 Turn off notification emails on your account page. Delete your account and data from the account page at any time.`,
       },
+      {
+        effective: "2026-12-05",
+        body: `${DRAFT_NOTE}
+
+## What we collect
+- Account details: name, email, and your sign-in method.
+- What you create: scans, listings, messages, offers, notes and access requests.
+- Basic security data: hashed IP addresses for rate limits and the free-scan check.
+- Anonymous page-view counts through Vercel Web Analytics: the page address (without anything after the "?"), referrer, country, browser and device type. It uses no cookies and doesn't identify you.
+
+## What we don't collect
+No advertising or cross-site tracking scripts. Secret values found in repos are never stored; reports keep only the file, line and rule name.
+
+## Who sees what
+- Your email is never shown to other users.
+- Messages are visible only to the two people in the conversation.
+- Published listings are visible as described on the marketplace.
+
+## Service providers
+We use hosting and page-view analytics (Vercel), a database (Neon), email (Resend), GitHub's API to read public repos, and the AI provider chosen by the admin to write listing drafts. AI providers receive scan facts and a redacted README excerpt, never secret values.
+
+## Your choices
+Turn off notification emails on your account page. Delete your account and data from the account page at any time.`,
+      },
     ],
   },
 };
