@@ -1,8 +1,9 @@
 import { eq, isNotNull, and } from "drizzle-orm";
+import { SubmitButton } from "@/components/submit-button";
+import { ReportSkeleton, Reveal } from "@/components/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ReportView } from "@/components/report-view";
 import { db } from "@/db";
 import { findings } from "@/db/schema";
@@ -17,9 +18,9 @@ export const metadata: Metadata = { title: "Report · Graveyard Broker", robots:
 export default function ScanPage({ params, searchParams }: PageProps<"/scans/[id]">) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
-      <Suspense fallback={<p role="status">Loading the report…</p>}>
+      <Reveal label="Loading the report" fallback={<ReportSkeleton />}>
         <Report params={params} searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
@@ -48,9 +49,9 @@ async function Report({ params, searchParams }: Pick<PageProps<"/scans/[id]">, "
       </Link>
     ) : (
       <form action={createListingAction.bind(null, id)}>
-        <button type="submit" className="rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
+        <SubmitButton pendingLabel="Writing the draft…" className="rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
           Draft a listing
-        </button>
+        </SubmitButton>
       </form>
     )
   ) : (
@@ -77,10 +78,10 @@ async function Report({ params, searchParams }: Pick<PageProps<"/scans/[id]">, "
           user && isOwner
             ? (f) => (
                 <form action={toggleFixAction.bind(null, id, f.id)}>
-                  <button type="submit" className="rounded border border-bone-muted/30 px-2 py-1 text-xs hover:border-amber" aria-pressed={resolved.has(f.id)}>
+                  <SubmitButton className="rounded border border-bone-muted/30 px-2 py-1 text-xs hover:border-amber" aria-pressed={resolved.has(f.id)}>
                     {resolved.has(f.id) ? "Fixed ✓" : "Mark fixed"}
                     <span className="sr-only">: {f.title}</span>
-                  </button>
+                  </SubmitButton>
                 </form>
               )
             : undefined

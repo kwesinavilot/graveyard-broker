@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import { submitReportAction } from "./actions";
 
@@ -68,9 +69,9 @@ async function ReportForm({ searchParams }: Pick<PageProps<"/report-content">, "
           {error}
         </p>
       )}
-      <button type="submit" className="self-start rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
+      <SubmitButton pendingLabel="Sending…" className="self-start rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
         Send report
-      </button>
+      </SubmitButton>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
+import { SubmitButton } from "@/components/submit-button";
+import { FormSkeleton, Reveal } from "@/components/skeleton";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { db } from "@/db";
 import { creditEvents } from "@/db/schema";
 import { requireUser } from "@/lib/auth/session";
@@ -19,9 +20,9 @@ export default function CreditsPage({ searchParams }: PageProps<"/credits">) {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <h1 className="font-display text-3xl font-semibold">Scans</h1>
-      <Suspense fallback={<p role="status" className="mt-6">Loading…</p>}>
+      <Reveal label="Loading" fallback={<div className="mt-6"><FormSkeleton fields={3} /></div>}>
         <Credits searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
@@ -73,9 +74,9 @@ async function Credits({ searchParams }: Pick<PageProps<"/credits">, "searchPara
                 Card number
               </label>
               <input id="card" name="card" inputMode="numeric" autoComplete="off" defaultValue="4242 4242 4242 4242" className={`${input} font-mono`} />
-              <button type="submit" className="self-start rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
+              <SubmitButton pendingLabel="Processing…" className="self-start rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
                 Pay (test)
-              </button>
+              </SubmitButton>
             </form>
           </>
         ) : (

@@ -1,7 +1,8 @@
 import { desc, eq } from "drizzle-orm";
+import { SubmitButton } from "@/components/submit-button";
+import { FormSkeleton, Reveal } from "@/components/skeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { db } from "@/db";
 import { listings, reports } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
@@ -16,9 +17,9 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
       <h1 className="font-display text-3xl font-semibold">Admin</h1>
-      <Suspense fallback={<p role="status" className="mt-6">Loading…</p>}>
+      <Reveal label="Loading" fallback={<div className="mt-6"><FormSkeleton fields={6} /></div>}>
         <Admin searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
@@ -86,16 +87,16 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
             </label>
             <input id="model-id" name="modelId" defaultValue={active?.modelId ?? ""} placeholder="The provider's model id" className={`${input} font-mono`} />
           </div>
-          <button type="submit" name="intent" value="test" className="rounded border border-bone-muted/30 px-3 py-2 text-sm">
+          <SubmitButton pendingLabel="Testing…" name="intent" value="test" className="rounded border border-bone-muted/30 px-3 py-2 text-sm">
             Test
-          </button>
-          <button type="submit" name="intent" value="save" className="rounded-md bg-amber px-4 py-2 text-sm font-medium text-slate">
+          </SubmitButton>
+          <SubmitButton pendingLabel="Saving…" name="intent" value="save" className="rounded-md bg-amber px-4 py-2 text-sm font-medium text-slate">
             Use this model
-          </button>
+          </SubmitButton>
           {active && (
-            <button type="submit" name="intent" value="clear" className="text-sm text-bone-muted underline">
+            <SubmitButton name="intent" value="clear" className="text-sm text-bone-muted underline">
               Clear
-            </button>
+            </SubmitButton>
           )}
         </form>
         <p className="mt-2 text-xs text-bone-muted">
@@ -140,15 +141,15 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
                         {k ? "Replace" : "Add"} {PROVIDERS[p].label} API key
                       </label>
                       <input id={`key-${p}`} name="apiKey" type="password" autoComplete="off" required placeholder={k ? "Replace key" : "Paste API key"} className={`${input} flex-1 font-mono`} />
-                      <button type="submit" className="rounded border border-bone-muted/30 px-3 text-sm">
+                      <SubmitButton pendingLabel="Saving…" className="rounded border border-bone-muted/30 px-3 text-sm">
                         Save
-                      </button>
+                      </SubmitButton>
                     </form>
                     {k && (
                       <form action={deleteKeyAction.bind(null, p)} className="mt-2">
-                        <button type="submit" className="text-xs text-bone-muted underline hover:text-amber">
+                        <SubmitButton className="text-xs text-bone-muted underline hover:text-amber">
                           Delete key
-                        </button>
+                        </SubmitButton>
                       </form>
                     )}
                   </li>
@@ -194,15 +195,15 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
                 <div className="mt-3 flex gap-3">
                   {report.targetType === "listing" && (
                     <form action={resolveReportAction.bind(null, report.id, true)}>
-                      <button type="submit" className="rounded bg-red-400/20 px-3 py-1.5 text-red-200">
+                      <SubmitButton className="rounded bg-red-400/20 px-3 py-1.5 text-red-200">
                         Take the listing down
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                   <form action={resolveReportAction.bind(null, report.id, false)}>
-                    <button type="submit" className="rounded border border-bone-muted/30 px-3 py-1.5">
+                    <SubmitButton className="rounded border border-bone-muted/30 px-3 py-1.5">
                       Dismiss
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </li>

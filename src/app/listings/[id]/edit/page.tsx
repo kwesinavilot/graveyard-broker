@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/submit-button";
+import { FormSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { VerdictBadge } from "@/components/verdict-badge";
 import { requireUser } from "@/lib/auth/session";
 import { getOwnedListing, MAX_GENERATIONS, PIPELINE_LABELS } from "@/lib/listings";
@@ -13,9 +14,9 @@ export const metadata: Metadata = { title: "Listing editor · Graveyard Broker",
 export default function EditPage({ params, searchParams }: PageProps<"/listings/[id]/edit">) {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-      <Suspense fallback={<p role="status">Loading the listing…</p>}>
+      <Reveal label="Loading the listing" fallback={<FormSkeleton fields={6} />}>
         <Editor params={params} searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
@@ -90,9 +91,9 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/listings/[id]/e
             suggested={{ low: stored.range.low, high: stored.range.high }}
           />
           <form action={regenerateAction.bind(null, id)} className="mt-6 border-t border-bone-muted/15 pt-4">
-            <button type="submit" disabled={regenerationsLeft <= 0} className="rounded border border-bone-muted/30 px-3 py-2 text-sm disabled:opacity-50">
+            <SubmitButton pendingLabel="Regenerating…" disabled={regenerationsLeft <= 0} className="rounded border border-bone-muted/30 px-3 py-2 text-sm disabled:opacity-50">
               Regenerate the draft
-            </button>
+            </SubmitButton>
             <span className="ml-3 text-xs text-bone-muted">
               {regenerationsLeft > 0 ? `${regenerationsLeft} of 3 regenerations left. This replaces unsaved and saved edits.` : "No regenerations left for this scan."}
             </span>
@@ -105,9 +106,9 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/listings/[id]/e
               <h2 className="font-display text-lg font-semibold">Published</h2>
               <p className="mt-2 break-all font-mono text-xs text-bone-muted">/l/{listing.slug}</p>
               <form action={unpublishAction.bind(null, id)} className="mt-4">
-                <button type="submit" className="rounded border border-bone-muted/30 px-3 py-2 text-sm">
+                <SubmitButton pendingLabel="Unpublishing…" className="rounded border border-bone-muted/30 px-3 py-2 text-sm">
                   Unpublish
-                </button>
+                </SubmitButton>
               </form>
             </section>
           ) : !listing.takenDownAt ? (
@@ -127,9 +128,9 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/listings/[id]/e
                     <span>{text}</span>
                   </label>
                 ))}
-                <button type="submit" className="mt-2 rounded-md bg-amber px-4 py-2.5 font-medium text-slate">
+                <SubmitButton pendingLabel="Publishing…" className="mt-2 rounded-md bg-amber px-4 py-2.5 font-medium text-slate">
                   Publish the listing page
-                </button>
+                </SubmitButton>
               </form>
             </section>
           ) : null}

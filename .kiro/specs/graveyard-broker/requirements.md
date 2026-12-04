@@ -191,6 +191,24 @@ Added 1 Dec 2026.
 6. Notification emails SHALL include an unsubscribe link (confirm step for people, RFC 8058 one-click POST for mail clients). Users SHALL be able to switch notifications on and off on their account page. Account emails ignore this setting.
 7. Emails SHALL escape all user text and SHALL NOT include the other party's email address.
 
+### FR-25 Public marketplace (S)
+
+Added 2 Dec 2026.
+
+1. `/marketplace` SHALL list every published, not taken-down listing, newest first, 24 per page, with search over titles and stacks, a verdict filter and sorting by readiness score.
+2. Anyone SHALL see each listing's title, stack, verdict, readiness score, last-commit age and blocker count.
+3. The asking price, repo, seller, summary and the full listing page SHALL be shown only to signed-in users, and SHALL NOT be sent to signed-out browsers in any form (HTML, data payload or page metadata). Price sorting is members-only.
+4. Signed-out visitors SHALL see a prompt to create an account or sign in, which returns them to the listing.
+
+Note: repos are public on GitHub, so this gate encourages sign-up rather than keeping the code secret.
+
+### FR-26 Loading states and transitions (S)
+
+1. Every request-time section SHALL show a content-shaped skeleton while loading and animate in when ready.
+2. Every form submit SHALL show a pending state and block double submits.
+3. Navigation links SHALL show the current page and a pending hint.
+4. All of it SHALL respect reduced motion.
+
 ## Non-functional requirements
 
 - NFR-01: A scan of a repo under 500 files completes in under 60 seconds. Larger repos also complete inside 60 seconds, sampled if needed.

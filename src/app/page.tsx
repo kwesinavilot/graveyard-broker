@@ -18,11 +18,14 @@ export default function Home() {
         </p>
         <ScanForm />
         <div className="flex flex-wrap items-center gap-4 text-sm text-bone-muted">
-          <Suspense fallback={<span>Checking your scans…</span>}>
+          <Suspense fallback={<span aria-hidden="true" className="skeleton inline-block h-4 w-64 rounded" />}>
             <Allowance />
           </Suspense>
           <Link href="/sample" className="text-amber underline">
             See a sample report
+          </Link>
+          <Link href="/marketplace" className="text-amber underline">
+            Browse the marketplace
           </Link>
         </div>
       </section>

@@ -11,7 +11,7 @@
     "test": "vitest --run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "admin:promote": "node scripts/promote-admin.ts"
+    "admin:promote": "node --env-file-if-exists=.env.local scripts/promote-admin.mts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",

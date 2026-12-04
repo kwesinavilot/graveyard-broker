@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { ListSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
-import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { shortDate } from "@/lib/format";
 import { listThreads } from "@/lib/messaging";
@@ -11,9 +11,9 @@ export default function MessagesPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <h1 className="font-display text-3xl font-semibold">Messages</h1>
-      <Suspense fallback={<p role="status" className="mt-6">Loading conversations…</p>}>
+      <Reveal label="Loading conversations" fallback={<div className="mt-6"><ListSkeleton rows={4} /></div>}>
         <Threads />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }

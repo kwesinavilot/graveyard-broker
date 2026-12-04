@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Bone, Reveal } from "@/components/skeleton";
 import { SeverityBadge, VerdictBadge } from "@/components/verdict-badge";
 import { getCurrentUser } from "@/lib/auth/session";
 import { range as fmtRange, relativeDays, shortDate } from "@/lib/format";
@@ -13,15 +14,19 @@ export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Prom
   const { slug } = await params;
   const data = await getPublicListing(slug);
   if (!data) return { title: "Listing not found · Graveyard Broker" };
-  return { title: `${data.listing.title} · Graveyard Broker`, description: data.listing.summary.slice(0, 160) };
+  // Metadata is public, so it carries only teaser-level facts.
+  return {
+    title: `${data.listing.title} · Graveyard Broker`,
+    description: `A ${data.stored.verdict.verdict} verdict project with a readiness score of ${data.stored.verdict.score.total}/100. Sign up to see the details.`,
+  };
 }
 
 export default function ListingPage({ params }: PageProps<"/l/[slug]">) {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-      <Suspense fallback={<p role="status">Loading the listing…</p>}>
+      <Reveal label="Loading the listing" fallback={<ListingSkeleton />}>
         <Listing params={params} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
@@ -32,6 +37,21 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
   if (!data) notFound();
   const { listing, stored, ownerName, ownerId, verifiedOwner } = data;
   const { report, verdict } = stored;
+  // Members-only: signed-out visitors get the teaser, rendered from teaser fields only.
+  const viewer = await getCurrentUser();
+  if (!viewer) {
+    return (
+      <Teaser
+        slug={slug}
+        title={listing.title}
+        verdict={verdict.verdict}
+        score={verdict.score.total}
+        stack={report.stack.slice(0, 4)}
+        days={report.hygiene.daysSinceLastPush}
+        blockers={report.findings.filter((f) => f.severity === "blocker").length}
+      />
+    );
+  }
   const serious = report.findings.filter((f) => f.severity === "blocker" || f.severity === "high");
   const included = listing.included.split("\n").map((l) => l.trim()).filter(Boolean);
 
@@ -135,7 +155,7 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
         </section>
         <section className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
           <h2 className="mb-3 font-display text-lg font-semibold">Contact the seller</h2>
-          <Suspense fallback={<p className="text-sm text-bone-muted">…</p>}>
+          <Suspense fallback={<Bone className="h-40 w-full" />}>
             <InquiryArea listingId={listing.id} slug={slug} ownerId={ownerId} />
           </Suspense>
         </section>
@@ -174,4 +194,67 @@ async function InquiryArea({ listingId, slug, ownerId }: { listingId: string; sl
     );
   }
   return <InquiryForm action={sendInquiryAction.bind(null, listingId, slug)} />;
+}
+
+function ListingSkeleton() {
+  return (
+    <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
+      <div className="flex flex-col gap-6">
+        <Bone className="h-3 w-48" />
+        <Bone className="h-10 w-3/4" />
+        <Bone className="h-3 w-64" />
+        <Bone className="h-20 w-full" />
+        <Bone className="h-48 w-full" />
+      </div>
+      <div className="flex flex-col gap-4">
+        <Bone className="h-28 w-full" />
+        <Bone className="h-64 w-full" />
+      </div>
+    </div>
+  );
+}
+
+function Teaser(p: { slug: string; title: string; verdict: "revive" | "sell" | "archive"; score: number; stack: string[]; days: number; blockers: number }) {
+  const next = encodeURIComponent(`/l/${p.slug}`);
+  return (
+    <article className="mx-auto flex max-w-2xl flex-col items-center gap-5 rounded-t-[4rem] border border-bone-muted/25 bg-slate-raised px-6 pb-10 pt-12 text-center">
+      <span aria-hidden="true" className="text-3xl">
+        ✝
+      </span>
+      <h1 className="font-display text-4xl font-semibold">{p.title}</h1>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <VerdictBadge verdict={p.verdict} />
+        <span>
+          Readiness <span className="font-mono">{p.score}/100</span>
+        </span>
+        <span className="text-sm text-bone-muted">Last commit {relativeDays(p.days)}</span>
+      </div>
+      {p.stack.length > 0 && <p className="text-sm text-bone-muted">Stack: {p.stack.join(", ")}</p>}
+      {p.blockers > 0 && (
+        <p className="text-sm text-red-300">
+          <span aria-hidden="true">⛔ </span>
+          {p.blockers} {p.blockers === 1 ? "blocker" : "blockers"} found by the scan
+        </p>
+      )}
+      <div aria-hidden="true" className="gated flex w-full flex-col gap-2 text-left text-sm">
+        <p>Repo owner/hidden-repo · Listed by a seller · Asking $0,000 to $0,000</p>
+        <p>Summary of the project, what the buyer gets, and the full condition report with every finding and its file.</p>
+      </div>
+      <p className="text-sm">
+        <span aria-hidden="true">🔒 </span>Create a free account to see the price, the repo, the seller, the full condition report, and to
+        message the seller.
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href={`/sign-up?next=${next}`} className="btn rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
+          Create an account
+        </Link>
+        <Link href={`/sign-in?next=${next}`} className="btn rounded-md border border-bone-muted/30 px-5 py-2.5">
+          Sign in
+        </Link>
+      </div>
+      <Link href="/marketplace" className="text-sm text-bone-muted underline hover:text-amber">
+        ← Back to the marketplace
+      </Link>
+    </article>
+  );
 }

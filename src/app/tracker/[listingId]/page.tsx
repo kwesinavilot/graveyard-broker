@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/submit-button";
+import { ListSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { range, shortDate } from "@/lib/format";
 import { getOwnedListing, listNotes, PIPELINE, PIPELINE_LABELS } from "@/lib/listings";
@@ -13,9 +14,9 @@ export const metadata: Metadata = { title: "Tracker card · Graveyard Broker", r
 export default function CardPage({ params }: PageProps<"/tracker/[listingId]">) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
-      <Suspense fallback={<p role="status">Loading the card…</p>}>
+      <Reveal label="Loading the card" fallback={<ListSkeleton rows={3} />}>
         <CardDetail params={params} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
@@ -59,9 +60,9 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
               </option>
             ))}
           </select>
-          <button type="submit" className="rounded border border-bone-muted/30 px-3 py-1">
+          <SubmitButton pendingLabel="Moving…" className="rounded border border-bone-muted/30 px-3 py-1">
             Move
-          </button>
+          </SubmitButton>
         </form>
       </header>
 
@@ -97,9 +98,9 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
             New note
           </label>
           <textarea id="note" name="body" rows={3} maxLength={2000} required placeholder="e.g. Call with Sam on Tuesday, offered $800" className="rounded-md border border-bone-muted/40 bg-slate px-3 py-2 text-sm" />
-          <button type="submit" className="self-start rounded-md bg-amber px-4 py-2 text-sm font-medium text-slate">
+          <SubmitButton pendingLabel="Saving…" className="self-start rounded-md bg-amber px-4 py-2 text-sm font-medium text-slate">
             Add note
-          </button>
+          </SubmitButton>
         </form>
         <ul className="mt-4 flex flex-col gap-3">
           {notes.map((n) => (
@@ -108,9 +109,9 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
               <div className="mt-2 flex items-center justify-between text-xs text-bone-muted">
                 <span>{shortDate(n.createdAt)}</span>
                 <form action={deleteNoteAction.bind(null, listingId, n.id)}>
-                  <button type="submit" className="underline hover:text-amber">
+                  <SubmitButton className="underline hover:text-amber">
                     Delete note
-                  </button>
+                  </SubmitButton>
                 </form>
               </div>
             </li>

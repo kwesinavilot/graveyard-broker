@@ -10,7 +10,8 @@ Built for Kiroween 2026 (Resurrection category).
 2. **Decide.** A rule-based engine gives a readiness score (0 to 100, capped at 59 while any Blocker remains), a verdict (Revive, Sell, Archive), a confidence level, a value range with the factors that moved it, and a fix list ordered by impact. Every report says what was and was not checked.
 3. **List.** Signed-in owners get an AI-written listing draft (or a template if no model is configured) that may only use facts from the scan. They edit it, confirm the ownership notice and publish a public listing page.
 4. **Sell.** Signed-in buyers send an inquiry, which opens an in-app message thread. The owner tracks each listing on a five-column kanban board (Drafted, Listed, Inquiry, Negotiating, Sold) with private notes.
-5. **Email.** Password reset, optional email verification, and notifications for new inquiries, messages (at most one per conversation every 15 minutes) and, for admins, new reports. Every notification has a one-click unsubscribe.
+5. **Marketplace.** `/marketplace` lists every published project as a tombstone card with search, verdict filter and sorting. Signed-out visitors see the title, stack, verdict, readiness score and blocker count; the price, repo, seller, summary and full listing page are for signed-in members.
+6. **Email.** Password reset, optional email verification, and notifications for new inquiries, messages (at most one per conversation every 15 minutes) and, for admins, new reports. Every notification has a one-click unsubscribe.
 
 ### Large repos
 
@@ -45,8 +46,16 @@ npm run dev
 Sign up at `/sign-up`, then make yourself an admin and set up a model at `/admin`:
 
 ```bash
-npm run admin:promote -- you@example.com
+npm run admin:promote -- you@example.com       # uses DATABASE_URL from .env.local
 ```
+
+For the deployed site, either run it against Neon (`DATABASE_URL="<Neon URL>" npm run admin:promote -- you@example.com`) or run this in the Neon SQL Editor:
+
+```sql
+update users set role = 'admin' where lower(email) = lower('you@example.com');
+```
+
+Sign out and back in (or refresh) to see the Admin link.
 
 Until a model is configured, listing drafts use a template built from scan facts.
 
