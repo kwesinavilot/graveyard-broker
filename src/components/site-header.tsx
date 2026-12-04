@@ -67,6 +67,9 @@ async function UserNav() {
           </span>
         )}
       </NavLink>
+      <NavLink href="/earnings">
+        Earnings
+      </NavLink>
       <NavLink href="/credits">
         Scans left: {user.credits}
       </NavLink>

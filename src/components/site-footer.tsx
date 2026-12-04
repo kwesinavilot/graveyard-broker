@@ -12,6 +12,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: "Sample report", href: "/sample" },
       { label: "Pricing", href: "/#pricing" },
       { label: "Your tracker", href: "/tracker" },
+      { label: "Earnings", href: "/earnings" },
     ],
   },
   {
