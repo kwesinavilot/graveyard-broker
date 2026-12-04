@@ -4,6 +4,21 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-05
+
+### Added
+- Vercel Web Analytics (`@vercel/analytics`): cookieless page-view counts, shown in the Vercel dashboard under Analytics.
+
+### Security
+- Query strings and URL fragments are stripped before page views are sent, so password-reset tokens, unsubscribe tokens and search text never reach analytics.
+
+### Changed
+- Privacy Policy version 2 (effective 5 Dec 2026) describes the analytics. Version 1 stays available at `/legal/privacy-policy`.
+
+### Notes
+- No migration. No new environment variables.
+- Turn on Web Analytics for the project in the Vercel dashboard (Project → Analytics → Enable), then redeploy. Data appears only on deployed sites, not in local development.
+
 ## [0.7.0] - 2026-12-04
 
 Ideas adopted from DataVendor (GitHub connector) and Acquire.com (saved searches, closing checklist).
@@ -116,7 +131,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.4.0...v0.5.0
