@@ -4,6 +4,20 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-05
+
+### Changed
+- New landing page, built to get visitors to their first scan:
+  - Hero with a clear promise, the scan box above the fold, and the real sample report beside it as proof (verdict, score, value range and the top three fixes with file and line).
+  - "I'm selling / I'm buying" switch in the hero (pattern from Acquire.com): sellers get the scan box, buyers get a marketplace search.
+  - Live platform numbers (repos scanned, leaked secrets caught, projects listed), from real data only. Each appears once it passes a threshold, so a new site shows none.
+  - Sections for the problem, what the scan checks, how it works, sellers and buyers, recently listed projects (teaser fields only), pricing, an FAQ and a closing call to action.
+- Better page title, description and Open Graph tags for sharing.
+- More from Acquire.com's homepage: an example offer card layered over the sample report in the hero; recent listings as a swipeable "Top picks" row with category header bands and a "See all" button; a multi-column footer (Sellers, Buyers, Legal, Project).
+
+### Notes
+- No migration. No new environment variables.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added
@@ -131,7 +145,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.5.0...v0.6.0
