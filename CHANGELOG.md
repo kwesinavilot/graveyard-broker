@@ -4,6 +4,17 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-05
+
+### Changed
+- "Continue with GitHub" and "Continue with Google" buttons show each provider's logo.
+
+### Fixed
+- "Invalid origin" when signing in with email. The app now also trusts the `www.` / non-`www.` twin of `BETTER_AUTH_URL`, its own Vercel production, branch and deployment URLs, and in development both `localhost` and `127.0.0.1`. Other origins are still rejected. Extra origins can be added with `BETTER_AUTH_TRUSTED_ORIGINS` (comma-separated).
+
+### Notes
+- No migration. Optional environment variable: `BETTER_AUTH_TRUSTED_ORIGINS`.
+
 ## [0.11.0] - 2026-12-05
 
 ### Changed
@@ -169,7 +180,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.8.0...v0.9.0
