@@ -4,6 +4,15 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-05
+
+### Added
+- Earnings page at `/earnings` (header and footer links). It shows the total agreed in accepted offers, the total on projects marked Sold, and a list of accepted offers with buyer, date and status.
+- Payout methods: Stripe, PayPal and Paystack, each with a "Coming soon" badge and a disabled Connect button. "Paid out through Graveyard Broker" shows $0 until payouts launch.
+
+### Notes
+- No migration. No new environment variables. No payment provider is connected.
+
 ## [0.13.0] - 2026-12-05
 
 ### Added
@@ -188,7 +197,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.10.0...v0.11.0
