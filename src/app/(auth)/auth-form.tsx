@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { GitHubIcon, GoogleIcon } from "@/components/brand-icons";
 import { authClient } from "@/lib/auth/client";
 import { safeNext } from "@/lib/safe-next";
 
@@ -92,8 +93,9 @@ export function AuthForm({ mode, providers }: { mode: Mode; providers: Provider[
               key={provider}
               type="button"
               onClick={() => onSocial(provider)}
-              className="rounded-md border border-bone-muted/40 px-4 py-3 text-sm font-medium hover:bg-slate-raised"
+              className="btn inline-flex items-center justify-center gap-2.5 rounded-md border border-bone-muted/40 px-4 py-3 text-sm font-medium hover:bg-slate-raised"
             >
+              {provider === "github" ? <GitHubIcon className="h-5 w-5" /> : <GoogleIcon className="h-5 w-5" />}
               {providerLabels[provider]}
             </button>
           ))}
