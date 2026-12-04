@@ -156,6 +156,8 @@ export interface ScanReport {
     forks: number;
   };
   stack: string[];
+  /** Scanner's category guess (v0.5.0). Missing on older reports. */
+  suggestedCategory?: string;
   languages: Record<string, number>;
   license: LicenseInfo;
   hygiene: HygieneSignals;

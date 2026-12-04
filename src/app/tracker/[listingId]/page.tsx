@@ -4,7 +4,7 @@ import { ListSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { range, shortDate } from "@/lib/format";
+import { money, range, shortDate } from "@/lib/format";
 import { getOwnedListing, listNotes, PIPELINE, PIPELINE_LABELS } from "@/lib/listings";
 import { threadsForListing } from "@/lib/messaging";
 import { addNoteAction, deleteNoteAction, moveCardFormAction } from "../actions";
@@ -78,7 +78,13 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
               <li key={t.id}>
                 <Link href={`/messages/${t.id}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-slate-raised">
                   <span className="flex-1 font-medium">{t.buyerName}</span>
-                  {t.offer && <span className="text-sm text-bone-muted">Offer: {t.offer}</span>}
+                  {t.acceptedOffer ? (
+                    <span className="rounded border border-revive/50 px-1.5 text-xs text-revive">Accepted {money(t.acceptedOffer)}</span>
+                  ) : t.openOffer ? (
+                    <span className="rounded border border-amber/50 px-1.5 text-xs text-amber">Open offer {money(t.openOffer)}</span>
+                  ) : (
+                    t.offer && <span className="text-sm text-bone-muted">Range given: {t.offer}</span>
+                  )}
                   {t.unread > 0 && <span className="rounded-full bg-amber px-2 text-xs font-semibold text-slate">{t.unread} new</span>}
                   <span className="text-xs text-bone-muted">{shortDate(t.lastMessageAt)}</span>
                 </Link>

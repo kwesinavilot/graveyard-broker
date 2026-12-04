@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import { MotionPreference } from "@/components/motion-toggle";
 import { SiteHeader } from "@/components/site-header";
+import { version } from "../../package.json";
 import "./globals.css";
 
 // Fonts are self-hosted from Fontsource (SIL Open Font License) so builds
@@ -57,6 +58,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/sample" className="hover:text-amber">
               Sample report
             </Link>
+            <a href="https://github.com/kwesinavilot/graveyard-broker/blob/main/CHANGELOG.md" className="ml-auto hover:text-amber">
+              v{version} · Changelog
+            </a>
           </div>
         </footer>
       </body>

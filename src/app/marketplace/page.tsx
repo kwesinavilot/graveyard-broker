@@ -5,6 +5,7 @@ import { PendingLink } from "@/components/nav-link";
 import { VerdictBadge } from "@/components/verdict-badge";
 import { getCurrentUser } from "@/lib/auth/session";
 import { range, relativeDays } from "@/lib/format";
+import { CATEGORIES, categoryLabel } from "@/lib/categories";
 import { isCard, marketplace, type MarketQuery } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
@@ -36,13 +37,14 @@ function str(v: string | string[] | undefined): string | undefined {
 async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchParams">) {
   const sp = await searchParams;
   const user = await getCurrentUser();
-  const query: MarketQuery = { q: str(sp.q), verdict: str(sp.verdict), sort: str(sp.sort), page: str(sp.page) };
+  const query: MarketQuery = { q: str(sp.q), verdict: str(sp.verdict), category: str(sp.category), sort: str(sp.sort), page: str(sp.page) };
   const res = await marketplace(query, Boolean(user));
   const input = "rounded-md border border-bone-muted/40 bg-slate-raised px-3 py-2 text-sm";
   const pageHref = (p: number) => {
     const params = new URLSearchParams();
     if (res.q) params.set("q", res.q);
     if (res.verdict) params.set("verdict", res.verdict);
+    if (res.category) params.set("category", res.category);
     if (res.sort !== "newest") params.set("sort", res.sort);
     if (p > 1) params.set("page", String(p));
     const s = params.toString();
@@ -77,6 +79,19 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
           <input id="q" name="q" type="search" defaultValue={res.q} placeholder="e.g. Next.js, invoicing, Django" className={input} />
         </div>
         <div className="flex flex-col gap-1">
+          <label htmlFor="category" className="text-sm">
+            Category
+          </label>
+          <select id="category" name="category" defaultValue={res.category ?? ""} className={input}>
+            <option value="">All</option>
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
           <label htmlFor="verdict" className="text-sm">
             Verdict
           </label>
@@ -105,7 +120,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
 
       <p className="text-sm text-bone-muted" aria-live="polite">
         {res.total === 0 ? "No listings match." : `${res.total} ${res.total === 1 ? "listing" : "listings"}`}
-        {(res.q || res.verdict) && (
+        {(res.q || res.verdict || res.category) && (
           <>
             {" · "}
             <Link href="/marketplace" className="text-amber underline">
@@ -119,7 +134,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
         <div className="rounded-lg border border-bone-muted/15 bg-slate-raised p-10 text-center">
           <p className="font-display text-xl">The graveyard is quiet.</p>
           <p className="mt-2 text-sm text-bone-muted">
-            {res.q || res.verdict ? "Try a broader search." : "No projects are listed yet."}{" "}
+            {res.q || res.verdict || res.category ? "Try a broader search." : "No projects are listed yet."}{" "}
             <Link href="/" className="text-amber underline">
               Scan and list one of yours
             </Link>
@@ -139,6 +154,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
                   <span aria-hidden="true" className="text-2xl">
                     ✝
                   </span>
+                  <span className="text-[11px] uppercase tracking-wide text-amber">{categoryLabel(item.category)}</span>
                   <span className="font-display text-lg font-semibold">{item.title}</span>
                   {member ? (
                     <span className="truncate font-mono text-[11px] text-bone-muted">{item.repo}</span>

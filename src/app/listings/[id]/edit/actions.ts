@@ -19,6 +19,7 @@ function fieldsFrom(form: FormData) {
     included: form.get("included"),
     stack: form.get("stack"),
     blockersNote: form.get("blockersNote"),
+    category: form.get("category"),
     priceLow: form.get("priceLow"),
     priceHigh: form.get("priceHigh"),
   });

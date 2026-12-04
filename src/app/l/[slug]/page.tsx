@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Bone, Reveal } from "@/components/skeleton";
+import { categoryLabel } from "@/lib/categories";
 import { SeverityBadge, VerdictBadge } from "@/components/verdict-badge";
 import { getCurrentUser } from "@/lib/auth/session";
 import { range as fmtRange, relativeDays, shortDate } from "@/lib/format";
@@ -44,6 +45,7 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
       <Teaser
         slug={slug}
         title={listing.title}
+        category={categoryLabel(listing.category)}
         verdict={verdict.verdict}
         score={verdict.score.total}
         stack={report.stack.slice(0, 4)}
@@ -64,7 +66,8 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
               {report.repo.fullName}
             </a>
           </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold">{listing.title}</h1>
+          <p className="mt-2 text-xs uppercase tracking-wide text-amber">{categoryLabel(listing.category)}</p>
+          <h1 className="mt-1 font-display text-4xl font-semibold">{listing.title}</h1>
           <p className="mt-3 text-sm text-bone-muted">
             Listed by {ownerName}
             {verifiedOwner ? (
@@ -214,13 +217,14 @@ function ListingSkeleton() {
   );
 }
 
-function Teaser(p: { slug: string; title: string; verdict: "revive" | "sell" | "archive"; score: number; stack: string[]; days: number; blockers: number }) {
+function Teaser(p: { slug: string; title: string; category: string; verdict: "revive" | "sell" | "archive"; score: number; stack: string[]; days: number; blockers: number }) {
   const next = encodeURIComponent(`/l/${p.slug}`);
   return (
     <article className="mx-auto flex max-w-2xl flex-col items-center gap-5 rounded-t-[4rem] border border-bone-muted/25 bg-slate-raised px-6 pb-10 pt-12 text-center">
       <span aria-hidden="true" className="text-3xl">
         ✝
       </span>
+      <p className="text-xs uppercase tracking-wide text-amber">{p.category}</p>
       <h1 className="font-display text-4xl font-semibold">{p.title}</h1>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <VerdictBadge verdict={p.verdict} />

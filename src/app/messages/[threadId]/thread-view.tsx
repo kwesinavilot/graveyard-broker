@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 interface Message {
   id: string;
   mine: boolean;
   body: string;
+  kind?: "text" | "event";
   createdAt: string;
   read: boolean;
 }
@@ -13,6 +15,7 @@ interface Message {
 const POLL_MS = 12_000;
 
 export function ThreadView({ threadId, otherName, initial }: { threadId: string; otherName: string; initial: Message[] }) {
+  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(initial);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -38,11 +41,13 @@ export function ThreadView({ threadId, otherName, initial }: { threadId: string;
       if (!res.ok) return;
       const data = (await res.json()) as { messages: Message[] };
       merge(data.messages);
+      // An offer changed on the other side: refresh the offers panel.
+      if (data.messages.some((m) => m.kind === "event" && !m.mine)) router.refresh();
       setOffline(false);
     } catch {
       setOffline(true);
     }
-  }, [threadId, merge]);
+  }, [threadId, merge, router]);
 
   // FR-21.2: poll every 12 seconds while the thread is open and visible.
   useEffect(() => {
@@ -85,7 +90,13 @@ export function ThreadView({ threadId, otherName, initial }: { threadId: string;
     <div className="flex flex-col gap-4">
       <ol aria-label={`Conversation with ${otherName}`} className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto rounded-lg border border-bone-muted/15 bg-slate-raised p-4">
         {messages.length === 0 && <li className="text-sm text-bone-muted">No messages yet.</li>}
-        {messages.map((m) => (
+        {messages.map((m) =>
+          m.kind === "event" ? (
+            <li key={m.id} className="self-center rounded-full border border-amber/30 px-3 py-1 text-center text-xs text-bone-muted">
+              <span className="text-bone">{m.mine ? "You" : otherName}</span> · {m.body}
+              <span className="ml-1 text-[11px]">({new Date(m.createdAt).toLocaleDateString()})</span>
+            </li>
+          ) : (
           <li key={m.id} className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${m.mine ? "self-end bg-amber/15" : "self-start bg-slate"}`}>
             <span className="sr-only">{m.mine ? "You" : otherName}: </span>
             <p className="whitespace-pre-wrap break-words">{m.body}</p>
@@ -94,7 +105,8 @@ export function ThreadView({ threadId, otherName, initial }: { threadId: string;
               {m.mine && m.read ? " · read" : ""}
             </p>
           </li>
-        ))}
+          ),
+        )}
         <div ref={endRef} />
       </ol>
       {offline && (

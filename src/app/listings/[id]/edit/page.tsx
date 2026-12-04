@@ -85,6 +85,7 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/listings/[id]/e
               included: listing.included,
               stack: listing.stack,
               blockersNote: listing.blockersNote,
+              category: listing.category,
               priceLow: listing.priceLow,
               priceHigh: listing.priceHigh,
             }}

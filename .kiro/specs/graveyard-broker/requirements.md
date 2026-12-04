@@ -209,6 +209,24 @@ Note: repos are public on GitHub, so this gate encourages sign-up rather than ke
 3. Navigation links SHALL show the current page and a pending hint.
 4. All of it SHALL respect reduced motion.
 
+### FR-27 Onboarding (S)
+
+Added 4 Dec 2026 (v0.5.0).
+
+1. After sign-up the system SHALL ask "What do you want to do?" (sell, buy, both), then which project categories apply, with search and a selected count. Both steps can be skipped.
+2. Sellers SHALL land on the scan page; buyers on the marketplace (filtered when exactly one category was chosen). A safe `next` path SHALL take precedence.
+
+### FR-28 Project categories (S)
+
+1. Each listing SHALL have one category from a fixed list. The scanner SHALL suggest it; the seller SHALL be able to change it. The marketplace SHALL filter by it, and it is public teaser information.
+
+### FR-29 Structured offers (S)
+
+1. Either party in a thread SHALL be able to make an offer with an amount ($1 to $1,000,000, whole dollars), optional terms and an expiry of 3, 7, 14 or 30 days.
+2. The other party SHALL accept or decline an open offer; the sender SHALL be able to withdraw it. A new offer from the same person replaces their open one. Expired offers can't be accepted.
+3. Accepting SHALL move the listing's card to Negotiating unless it is Sold. No new offers once a card is Sold.
+4. Every offer change SHALL appear in the conversation and follow the message email rules. An offer is not a contract, and the app does not handle payment.
+
 ## Non-functional requirements
 
 - NFR-01: A scan of a repo under 500 files completes in under 60 seconds. Larger repos also complete inside 60 seconds, sampled if needed.

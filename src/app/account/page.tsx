@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { SubmitButton } from "@/components/submit-button";
 import { FormSkeleton, Reveal } from "@/components/skeleton";
@@ -34,6 +35,9 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
           <dd>{user.credits}</dd>
         </dl>
         <p className="mt-3 text-xs text-bone-muted">Your email is never shown on public listing pages or to buyers.</p>
+        <Link href="/welcome?next=/account" className="mt-3 inline-block text-sm text-amber underline">
+          Change what you buy or sell
+        </Link>
       </section>
 
       <section aria-labelledby="email-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">

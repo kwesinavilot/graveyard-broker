@@ -3,7 +3,9 @@ import { parseMarketQuery } from "./marketplace";
 
 describe("marketplace query parsing", () => {
   test("defaults", () => {
-    expect(parseMarketQuery({}, false)).toEqual({ q: "", verdict: null, sort: "newest", page: 1 });
+    expect(parseMarketQuery({}, false)).toEqual({ q: "", verdict: null, category: null, sort: "newest", page: 1 });
+    expect(parseMarketQuery({ category: "game" }, false).category).toBe("game");
+    expect(parseMarketQuery({ category: "medical-records" }, false).category).toBeNull();
   });
 
   test("price sorting is members-only", () => {

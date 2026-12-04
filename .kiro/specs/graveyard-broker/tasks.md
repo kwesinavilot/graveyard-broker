@@ -36,6 +36,10 @@ Status as of 30 Nov 2026. "Unit" = Vitest file. "E2E" = the HTTP end-to-end run 
 - [x] **FR-25 Marketplace.** `lib/marketplace.ts`, `/marketplace`, teaser on `/l/[slug]` for signed-out visitors. Unit: `marketplace.test.ts`. E2E: listing, hidden fields absent from HTML and payload, teaser, search and wildcard escaping, member view and price sorting, takedowns.
 - [x] **FR-26 Loading and transitions.** `components/skeleton.tsx` (skeletons + `Reveal` view transition), `submit-button.tsx`, `nav-link.tsx`, motion CSS in `globals.css`. E2E: skeletons stream before content.
 
+- [x] **FR-27 Onboarding (0.5.0).** `/welcome`, `/welcome/categories`, `lib/onboarding.ts`. E2E: seller and buyer paths, `next` handling, unknown categories dropped.
+- [x] **FR-28 Categories (0.5.0).** `lib/categories.ts`, `scanner/category.ts`. Unit: `category.test.ts`. E2E: suggestion, edit, filter.
+- [x] **FR-29 Offers (0.5.0).** `lib/offers.ts`, offers panel on threads. Unit: `offers-rules.test.ts`. E2E: make, replace, accept (card to Negotiating), counter, decline, expiry, Sold.
+
 ## Non-functional
 
 - [x] NFR-01 under 60 s: Express (216 files) under 1 s; Django (7,100) about 3 s; VS Code (21,900) 6 to 11 s, sampled.

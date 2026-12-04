@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ListSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
-import { shortDate } from "@/lib/format";
+import { money, shortDate } from "@/lib/format";
 import { listThreads } from "@/lib/messaging";
 
 export const metadata: Metadata = { title: "Messages · Graveyard Broker", robots: { index: false } };
@@ -40,6 +40,11 @@ async function Threads() {
               {t.listingTitle}
               {t.role === "seller" && <span className="font-normal text-bone-muted"> · {t.buyerName}</span>}
             </span>
+            {t.acceptedOffer ? (
+              <span className="text-xs text-revive">Accepted {money(t.acceptedOffer)}</span>
+            ) : t.openOffer ? (
+              <span className="text-xs text-amber">Open offer {money(t.openOffer)}</span>
+            ) : null}
             {t.unread > 0 && (
               <span className="rounded-full bg-amber px-2 text-xs font-semibold text-slate">
                 {t.unread}
