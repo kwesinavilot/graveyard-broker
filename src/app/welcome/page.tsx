@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { requireUser } from "@/lib/auth/session";
 import { getOnboarding } from "@/lib/onboarding";
 import { safeNext } from "@/lib/safe-next";
+import { AgreementChecks } from "@/components/agreement-checks";
 import { chooseIntentAction } from "./actions";
 
 export const metadata: Metadata = { title: "Welcome · Graveyard Broker", robots: { index: false } };
@@ -42,6 +43,11 @@ async function Step({ searchParams }: Pick<PageProps<"/welcome">, "searchParams"
           Choose one option to continue.
         </p>
       )}
+      {sp.error === "terms" && (
+        <p role="alert" className="text-sm text-amber">
+          Accept the Terms of Use to continue.
+        </p>
+      )}
       <form action={chooseIntentAction.bind(null, next)} className="flex flex-col gap-6">
         <fieldset className="grid gap-4 sm:grid-cols-3">
           <legend className="sr-only">What do you want to do?</legend>
@@ -59,6 +65,14 @@ async function Step({ searchParams }: Pick<PageProps<"/welcome">, "searchParams"
             </label>
           ))}
         </fieldset>
+        <AgreementChecks userId={user.id} ids={["terms-of-use"]} />
+        <p className="-mt-3 text-xs text-bone-muted">
+          See also the{" "}
+          <Link href="/legal/privacy-policy" className="underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
         <div className="flex items-center gap-4">
           <SubmitButton pendingLabel="Saving…" className="rounded-md bg-amber px-6 py-3 font-medium text-slate">
             Continue

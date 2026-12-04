@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { VerdictBadge } from "@/components/verdict-badge";
 import { requireUser } from "@/lib/auth/session";
 import { getOwnedListing, MAX_GENERATIONS, PIPELINE_LABELS } from "@/lib/listings";
+import { AgreementChecks } from "@/components/agreement-checks";
 import { publishAction, regenerateAction, saveListingAction, unpublishAction } from "./actions";
 import { ListingForm } from "./listing-form";
 
@@ -129,6 +130,7 @@ async function Editor({ params, searchParams }: Pick<PageProps<"/listings/[id]/e
                     <span>{text}</span>
                   </label>
                 ))}
+                <AgreementChecks userId={user.id} ids={["seller-agreement", "mutual-nda", "terms-of-use"]} />
                 <SubmitButton pendingLabel="Publishing…" className="mt-2 rounded-md bg-amber px-4 py-2.5 font-medium text-slate">
                   Publish the listing page
                 </SubmitButton>

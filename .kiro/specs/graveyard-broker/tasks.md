@@ -40,6 +40,9 @@ Status as of 30 Nov 2026. "Unit" = Vitest file. "E2E" = the HTTP end-to-end run 
 - [x] **FR-28 Categories (0.5.0).** `lib/categories.ts`, `scanner/category.ts`. Unit: `category.test.ts`. E2E: suggestion, edit, filter.
 - [x] **FR-29 Offers (0.5.0).** `lib/offers.ts`, offers panel on threads. Unit: `offers-rules.test.ts`. E2E: make, replace, accept (card to Negotiating), counter, decline, expiry, Sold.
 
+- [x] **FR-30 Agreements (0.6.0).** `lib/agreements/` (texts, versions, `requireAgreements`), `/legal/[doc]`, download route, `/account/agreements`. Unit: `agreements.test.ts`. E2E: onboarding, publish and access gates; acceptance records; downloads; 404s.
+- [x] **FR-31 Access requests (0.6.0).** `lib/access.ts`, tracker card section, listing page gate. E2E: auto and manual approval, decline, form replay by a declined buyer refused.
+
 ## Non-functional
 
 - [x] NFR-01 under 60 s: Express (216 files) under 1 s; Django (7,100) about 3 s; VS Code (21,900) 6 to 11 s, sampled.

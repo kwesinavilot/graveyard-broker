@@ -52,6 +52,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-bone-muted/15">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-6 gap-y-2 px-6 py-6 text-xs text-bone-muted">
             <span>Reports and value ranges are informational, not legal or financial advice.</span>
+            <Link href="/legal/terms-of-use" className="hover:text-amber">
+              Terms
+            </Link>
+            <Link href="/legal/privacy-policy" className="hover:text-amber">
+              Privacy
+            </Link>
             <Link href="/report-content" className="hover:text-amber">
               Report a listing
             </Link>

@@ -8,7 +8,10 @@ import { SeverityBadge, VerdictBadge } from "@/components/verdict-badge";
 import { getCurrentUser } from "@/lib/auth/session";
 import { range as fmtRange, relativeDays, shortDate } from "@/lib/format";
 import { getPublicListing } from "@/lib/listings";
-import { sendInquiryAction } from "./actions";
+import { AgreementChecks } from "@/components/agreement-checks";
+import { SubmitButton } from "@/components/submit-button";
+import { accessState, type AccessState } from "@/lib/access";
+import { requestAccessAction, sendInquiryAction } from "./actions";
 import { InquiryForm } from "./inquiry-form";
 
 export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Promise<Metadata> {
@@ -22,18 +25,20 @@ export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Prom
   };
 }
 
-export default function ListingPage({ params }: PageProps<"/l/[slug]">) {
+export default function ListingPage({ params, searchParams }: PageProps<"/l/[slug]">) {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
       <Reveal label="Loading the listing" fallback={<ListingSkeleton />}>
-        <Listing params={params} />
+        <Listing params={params} searchParams={searchParams} />
       </Reveal>
     </main>
   );
 }
 
-async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
+async function Listing({ params, searchParams }: Pick<PageProps<"/l/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
+  const sp = await searchParams;
+  const notice = typeof sp.notice === "string" ? sp.notice.slice(0, 200) : null;
   const data = await getPublicListing(slug);
   if (!data) notFound();
   const { listing, stored, ownerName, ownerId, verifiedOwner } = data;
@@ -54,10 +59,18 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
       />
     );
   }
+  const access = await accessState(viewer.id, { id: listing.id, ownerId });
+  const full = access === "owner" || access === "approved";
   const serious = report.findings.filter((f) => f.severity === "blocker" || f.severity === "high");
   const included = listing.included.split("\n").map((l) => l.trim()).filter(Boolean);
 
   return (
+    <>
+    {notice && (
+      <p role="status" className="mb-6 rounded border border-amber/40 bg-amber/10 p-3 text-sm">
+        {notice}
+      </p>
+    )}
     <article className="grid gap-10 lg:grid-cols-[1fr_22rem]">
       <div className="flex flex-col gap-8">
         <header>
@@ -116,6 +129,8 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
             </span>
             <span className="text-sm text-bone-muted">Last commit {relativeDays(report.hygiene.daysSinceLastPush)}</span>
           </div>
+          {full ? (
+          <>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-bone-muted">License</dt>
             <dd>{report.license.fileLicense ?? report.license.manifestLicenses[0]?.license ?? "none found"}</dd>
@@ -147,6 +162,17 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
               <li key={n}>{n}</li>
             ))}
           </ul>
+          </>
+          ) : (
+            <div className="mt-4 rounded-md border border-bone-muted/20 bg-slate p-4 text-sm">
+              <p>
+                <span aria-hidden="true">🔒 </span>
+                {serious.length > 0 ? `${serious.length} serious ${serious.length === 1 ? "issue" : "issues"} found. ` : ""}
+                The full report (license, dependencies, every issue and what wasn&apos;t checked) is shared under a mutual NDA. Request access to see it
+                and to message the seller.
+              </p>
+            </div>
+          )}
         </section>
       </div>
 
@@ -157,9 +183,13 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
           <p className="text-xs text-bone-muted">Set by the seller. Graveyard Broker is not a party to the sale and does not handle payment.</p>
         </section>
         <section className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">
-          <h2 className="mb-3 font-display text-lg font-semibold">Contact the seller</h2>
+          <h2 className="mb-3 font-display text-lg font-semibold">{full ? "Contact the seller" : "Request access"}</h2>
           <Suspense fallback={<Bone className="h-40 w-full" />}>
-            <InquiryArea listingId={listing.id} slug={slug} ownerId={ownerId} />
+            {full ? (
+              <InquiryArea listingId={listing.id} slug={slug} ownerId={ownerId} />
+            ) : (
+              <AccessArea listingId={listing.id} slug={slug} userId={viewer.id} access={access} />
+            )}
           </Suspense>
         </section>
         <Link href={`/report-content?listing=${listing.id}`} className="text-xs text-bone-muted underline hover:text-amber">
@@ -167,6 +197,7 @@ async function Listing({ params }: Pick<PageProps<"/l/[slug]">, "params">) {
         </Link>
       </aside>
     </article>
+    </>
   );
 }
 
@@ -197,6 +228,36 @@ async function InquiryArea({ listingId, slug, ownerId }: { listingId: string; sl
     );
   }
   return <InquiryForm action={sendInquiryAction.bind(null, listingId, slug)} />;
+}
+
+async function AccessArea({ listingId, slug, userId, access }: { listingId: string; slug: string; userId: string; access: AccessState }) {
+  if (access === "pending") {
+    return <p role="status" className="text-sm">Request sent. The seller will approve or decline it; we&apos;ll email you.</p>;
+  }
+  if (access === "declined") {
+    return (
+      <p className="text-sm text-bone-muted">
+        The seller declined your request.{" "}
+        <Link href="/marketplace" className="text-amber underline">
+          Browse other listings
+        </Link>
+        .
+      </p>
+    );
+  }
+  return (
+    <form action={requestAccessAction.bind(null, listingId, slug)} className="flex flex-col gap-3">
+      <p className="text-sm text-bone-muted">Both sides keep each other&apos;s non-public information confidential.</p>
+      <AgreementChecks userId={userId} ids={["mutual-nda", "buyer-agreement", "terms-of-use"]} />
+      <label htmlFor="note" className="text-sm">
+        Note to the seller <span className="text-bone-muted">(optional)</span>
+      </label>
+      <textarea id="note" name="note" rows={3} maxLength={1000} className="rounded-md border border-bone-muted/40 bg-slate px-3 py-2 text-sm" />
+      <SubmitButton pendingLabel="Sending…" className="rounded-md bg-amber px-4 py-2.5 font-medium text-slate">
+        Request access
+      </SubmitButton>
+    </form>
+  );
 }
 
 function ListingSkeleton() {

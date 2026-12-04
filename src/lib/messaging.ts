@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { listings, messages, offers, threads, users } from "@/db/schema";
+import { accessState } from "./access";
 import { notifyThread, resetThreadNotification } from "./notifications";
 
 // In-app messaging (FR-13, FR-21). Only the thread's buyer and the listing's
@@ -17,6 +18,8 @@ export async function startInquiry(buyerId: string, listingId: string, body: str
   const [listing] = await db.select().from(listings).where(eq(listings.id, listingId));
   if (!listing || !listing.publishedAt || listing.takenDownAt) return { ok: false, error: "This listing is not available." };
   if (listing.ownerId === buyerId) return { ok: false, error: "You can't send an inquiry to your own listing." };
+  // v0.6.0: messaging needs approved access (NDA accepted, seller approved).
+  if ((await accessState(buyerId, listing)) !== "approved") return { ok: false, error: "Request access to this listing first." };
 
   const threadId = await db.transaction(async (tx) => {
     const [thread] = await tx

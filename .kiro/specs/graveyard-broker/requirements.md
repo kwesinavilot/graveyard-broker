@@ -227,6 +227,20 @@ Added 4 Dec 2026 (v0.5.0).
 3. Accepting SHALL move the listing's card to Negotiating unless it is Sold. No new offers once a card is Sold.
 4. Every offer change SHALL appear in the conversation and follow the message email rules. An offer is not a contract, and the app does not handle payment.
 
+### FR-30 Versioned agreements (S)
+
+Added 4 Dec 2026 (v0.6.0).
+
+1. The system SHALL publish Terms of Use, a Seller Agreement, a Buyer Agreement, a Mutual NDA and a Privacy Policy, each with a version derived from its text and an effective date, and every version SHALL stay viewable and downloadable.
+2. The system SHALL record each acceptance (user, document, version, time, hashed IP) and list them on Account → Agreements.
+3. Terms of Use SHALL be accepted at onboarding; Seller Agreement and Mutual NDA before publishing; Buyer Agreement and Mutual NDA before requesting access. Acceptance SHALL be checked on the server, and a new version SHALL be accepted again.
+
+### FR-31 NDA-gated access (S)
+
+1. Signed-in buyers SHALL request access to a listing's full condition report and messaging, accepting the Buyer Agreement and Mutual NDA.
+2. Requests SHALL be approved automatically unless the seller turns that off for the listing; then the seller SHALL approve or decline. Both sides are emailed.
+3. Inquiries SHALL require approved access, checked on the server.
+
 ## Non-functional requirements
 
 - NFR-01: A scan of a repo under 500 files completes in under 60 seconds. Larger repos also complete inside 60 seconds, sampled if needed.

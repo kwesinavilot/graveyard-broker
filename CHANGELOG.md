@@ -4,6 +4,29 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+
+Ideas adopted from DataVendor (versioned agreements) and Acquire.com (NDA-gated access).
+
+### Added
+- Versioned agreements: Terms of Use, Seller Agreement, Buyer Agreement, Mutual Nondisclosure Agreement and a Privacy Policy, at `/legal/<document>`. Each version is identified by a hash of its text and an effective date, and every version can be downloaded as Markdown.
+- Each acceptance is recorded with the document, version, date and a hashed IP. **Account → Agreements** lists them ("Accepted 4 Dec 2026 by … · version …") with downloads, and flags documents with a newer version.
+- You're asked for the Terms of Use during onboarding. Publishing needs the Seller Agreement and Mutual NDA. Requesting access needs the Buyer Agreement and Mutual NDA. Documents already accepted in their current version aren't asked for again.
+- NDA-gated access requests: buyers request access to a listing's full condition report and messaging by accepting the Buyer Agreement and Mutual NDA, with an optional note. Requests are approved automatically by default; sellers can switch that off per listing on the tracker card and approve or decline each request. Both sides get an email.
+- Terms and Privacy links in the footer.
+
+### Changed
+- Signed-in members who haven't been given access see the summary, price, repo and seller, but not the full condition report or the contact form. Buyers who already had a conversation before 0.6.0 keep access.
+- Sending an inquiry now checks for approved access on the server.
+
+### Security
+- The agreement texts are drafts that have not been reviewed by a lawyer. Each document says so.
+
+### Notes
+- Migration `0003`: `agreement_acceptances` and `access_requests` tables; `listings.auto_approve`.
+- No new environment variables.
+- To change an agreement, add a new version to `src/lib/agreements/texts.ts`. Don't edit old versions, because acceptances point at them.
+
 ## [0.5.0] - 2026-12-04
 
 Ideas adopted from DataVendor (onboarding, categories) and Acquire.com (offers).
@@ -80,7 +103,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.2.0...v0.3.0

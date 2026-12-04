@@ -41,6 +41,7 @@ export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
 export const userIntentEnum = pgEnum("user_intent", ["sell", "buy", "both"]);
 export const offerStatusEnum = pgEnum("offer_status", ["pending", "accepted", "declined", "withdrawn"]);
 export const messageKindEnum = pgEnum("message_kind", ["text", "event"]);
+export const accessStatusEnum = pgEnum("access_status", ["pending", "approved", "declined"]);
 export const reportTargetEnum = pgEnum("report_target", ["listing", "thread"]);
 export const reportStatusEnum = pgEnum("report_status", ["open", "resolved"]);
 export const aiProviderEnum = pgEnum("ai_provider", [
@@ -249,6 +250,8 @@ export const listings = pgTable(
     priceLow: integer("price_low").notNull(),
     priceHigh: integer("price_high").notNull(),
     status: pipelineStatusEnum("status").notNull().default("drafted"),
+    // Approve buyers' access requests (NDA accepted) without asking the seller (v0.6.0).
+    autoApprove: boolean("auto_approve").notNull().default(true),
     // 1 generation + up to 3 regenerations (FR-11).
     generations: integer("generations").notNull().default(0),
     draftSource: text("draft_source").notNull().default("template"),
@@ -382,4 +385,41 @@ export const offers = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("offers_thread_idx").on(t.threadId, t.createdAt)],
+);
+
+// Versioned agreement acceptances (v0.6.0). Version = hash of the text.
+export const agreementAcceptances = pgTable(
+  "agreement_acceptances",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    doc: text("doc").notNull(),
+    version: text("version").notNull(),
+    // HMAC of the IP at acceptance time, never the raw IP.
+    ipHash: text("ip_hash"),
+    acceptedAt: ts("accepted_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("agreement_acceptances_uq").on(t.userId, t.doc, t.version)],
+);
+
+// NDA-gated access to a listing's full details (v0.6.0, adopted from Acquire.com).
+export const accessRequests = pgTable(
+  "access_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    buyerId: uuid("buyer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: accessStatusEnum("status").notNull().default("pending"),
+    note: text("note").notNull().default(""),
+    ndaVersion: text("nda_version").notNull(),
+    createdAt: createdAt(),
+    decidedAt: ts("decided_at"),
+  },
+  (t) => [uniqueIndex("access_requests_listing_buyer_uq").on(t.listingId, t.buyerId)],
 );

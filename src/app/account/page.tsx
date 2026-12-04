@@ -38,6 +38,9 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
         <Link href="/welcome?next=/account" className="mt-3 inline-block text-sm text-amber underline">
           Change what you buy or sell
         </Link>
+        <Link href="/account/agreements" className="mt-1 block text-sm text-amber underline">
+          Agreements you&apos;ve accepted
+        </Link>
       </section>
 
       <section aria-labelledby="email-heading" className="rounded-lg border border-bone-muted/15 bg-slate-raised p-5">

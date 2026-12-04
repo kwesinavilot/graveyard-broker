@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { requireAgreements } from "@/lib/agreements/require";
 import { requireUser } from "@/lib/auth/session";
 import { listingFieldsSchema, publishListing, regenerateDraft, unpublishListing, updateListing } from "@/lib/listings";
 import { LIMITS, rateLimit } from "@/lib/rate-limit";
@@ -54,6 +55,8 @@ export async function publishAction(listingId: string, form: FormData): Promise<
   if (!confirmed) {
     redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent("Confirm every point in the ownership notice to publish.")}`);
   }
+  const agreementError = await requireAgreements(user.id, ["seller-agreement", "mutual-nda", "terms-of-use"], form);
+  if (agreementError) redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent(agreementError)}`);
   const ok = await publishListing(user.id, listingId);
   redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent(ok ? "Published. Your listing page is live." : "This listing can't be published.")}`);
 }
