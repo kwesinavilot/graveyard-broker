@@ -13,6 +13,7 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
   - Live platform numbers (repos scanned, leaked secrets caught, projects listed), from real data only. Each appears once it passes a threshold, so a new site shows none.
   - Sections for the problem, what the scan checks, how it works, sellers and buyers, recently listed projects (teaser fields only), pricing, an FAQ and a closing call to action.
 - Better page title, description and Open Graph tags for sharing.
+- More from Acquire.com's homepage: an example offer card layered over the sample report in the hero; recent listings as a swipeable "Top picks" row with category header bands and a "See all" button; a multi-column footer (Sellers, Buyers, Legal, Project).
 
 ### Notes
 - No migration. No new environment variables.

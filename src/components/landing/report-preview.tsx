@@ -6,6 +6,38 @@ import { fixList } from "@/lib/verdict";
 
 // Hero visual: the real sample report, produced by the real scanner and rules.
 export function ReportPreview() {
+  return (
+    <div className="relative pb-16 lg:pb-12">
+      <ReportCard />
+      <OfferCard />
+    </div>
+  );
+}
+
+// Example of the in-app offer UI, layered over the report (pattern from
+// Acquire.com's hero). Decorative and clearly labelled as an example.
+function OfferCard() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute -bottom-2 left-0 w-64 rotate-[-2deg] rounded-xl border border-bone-muted/25 bg-slate p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] sm:-left-8 lg:-left-12"
+    >
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] uppercase tracking-wide text-bone-muted">New offer</p>
+        <span className="rounded-full border border-bone-muted/30 px-1.5 text-[10px] text-bone-muted">Example</span>
+      </div>
+      <p className="mt-1 font-display text-2xl">$1,200</p>
+      <p className="text-xs text-bone-muted">From a buyer · open for 7 days</p>
+      <p className="mt-2 text-xs">Includes the domain. Repo transfer within 3 days.</p>
+      <div className="mt-3 flex gap-2">
+        <span className="rounded bg-revive/20 px-2.5 py-1 text-xs font-medium text-revive">Accept</span>
+        <span className="rounded border border-bone-muted/30 px-2.5 py-1 text-xs">Decline</span>
+      </div>
+    </div>
+  );
+}
+
+function ReportCard() {
   const { report, verdict, range } = sampleStoredScan();
   const fixes = fixList(report.findings).slice(0, 3);
   return (

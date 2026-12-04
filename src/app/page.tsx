@@ -265,7 +265,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </Suspense>
 
         {/* Pricing */}
-        <section aria-labelledby="pricing-heading" className="flex flex-col gap-8">
+        <section id="pricing" aria-labelledby="pricing-heading" className="flex scroll-mt-24 flex-col gap-8">
           <div className="max-w-2xl">
             <p className="text-sm font-medium uppercase tracking-wide text-amber">Pricing</p>
             <h2 id="pricing-heading" className="mt-1 font-display text-3xl font-semibold">

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Link from "next/link";
 import { SiteAnalytics } from "@/components/analytics";
 import { MotionPreference } from "@/components/motion-toggle";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { version } from "../../package.json";
 import "./globals.css";
 
 // Fonts are self-hosted from Fontsource (SIL Open Font License) so builds
@@ -50,26 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div id="main" className="flex flex-1 flex-col">
           {children}
         </div>
-        <footer className="border-t border-bone-muted/15">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-6 gap-y-2 px-6 py-6 text-xs text-bone-muted">
-            <span>Reports and value ranges are informational, not legal or financial advice.</span>
-            <Link href="/legal/terms-of-use" className="hover:text-amber">
-              Terms
-            </Link>
-            <Link href="/legal/privacy-policy" className="hover:text-amber">
-              Privacy
-            </Link>
-            <Link href="/report-content" className="hover:text-amber">
-              Report a listing
-            </Link>
-            <Link href="/sample" className="hover:text-amber">
-              Sample report
-            </Link>
-            <a href="https://github.com/kwesinavilot/graveyard-broker/blob/main/CHANGELOG.md" className="ml-auto hover:text-amber">
-              v{version} · Changelog
-            </a>
-          </div>
-        </footer>
+        <SiteFooter />
         <SiteAnalytics />
       </body>
     </html>

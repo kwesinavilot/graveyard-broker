@@ -4,14 +4,24 @@ import { categoryLabel } from "@/lib/categories";
 import { relativeDays } from "@/lib/format";
 import { marketplace } from "@/lib/marketplace";
 
-// Latest published listings, teaser fields only (same as signed-out marketplace).
+// "Top picks" carousel (pattern from Acquire.com): the latest published
+// listings, teaser fields only, in a swipeable row with category header bands.
 // Renders nothing until there are listings, and fails quietly if the DB is down.
+
+const BAND: Record<string, string> = {
+  "saas-web": "bg-amber/20 text-amber",
+  mobile: "bg-revive/20 text-revive",
+  game: "bg-red-400/20 text-red-200",
+  "ai-agent": "bg-sky-400/20 text-sky-200",
+  "api-backend": "bg-violet-400/20 text-violet-200",
+};
+
 export async function MarketPreview() {
   let items: Awaited<ReturnType<typeof marketplace>>["items"] = [];
   let total = 0;
   try {
     const res = await marketplace({}, false);
-    items = res.items.slice(0, 3);
+    items = res.items.slice(0, 8);
     total = res.total;
   } catch {
     return null;
@@ -24,31 +34,48 @@ export async function MarketPreview() {
         <div>
           <p className="text-sm font-medium uppercase tracking-wide text-amber">On the marketplace now</p>
           <h2 id="market-heading" className="mt-1 font-display text-3xl font-semibold">
-            Recently listed
+            Top picks
           </h2>
+          <p className="mt-1 text-sm text-bone-muted">The latest projects listed, each with a condition report.</p>
         </div>
-        <Link href="/marketplace" className="text-sm text-amber underline">
-          Browse all {total} {total === 1 ? "listing" : "listings"} →
-        </Link>
       </div>
-      <ul className="grid gap-6 sm:grid-cols-3">
+      {/* Keyboard users can focus the row and scroll it with the arrow keys. */}
+      <ul
+        tabIndex={0}
+        aria-label="Recently listed projects"
+        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 pb-4 [scrollbar-width:thin]"
+      >
         {items.map((item) => (
-          <li key={item.slug}>
+          <li key={item.slug} className="w-72 shrink-0 snap-start">
             <Link
               href={`/l/${item.slug}`}
-              className="lift flex h-full flex-col items-center gap-2 rounded-t-[3.5rem] border border-bone-muted/25 bg-slate-raised px-5 pb-5 pt-7 text-center hover:border-amber"
+              className="lift flex h-full flex-col overflow-hidden rounded-xl border border-bone-muted/20 bg-slate-raised hover:border-amber"
             >
-              <span className="text-[11px] uppercase tracking-wide text-amber">{categoryLabel(item.category)}</span>
-              <span className="font-display text-lg font-semibold">{item.title}</span>
-              <span className="text-xs italic text-bone-muted">Last commit {relativeDays(item.daysSinceLastPush)}</span>
-              <span className="mt-1 flex items-center gap-2">
-                <VerdictBadge verdict={item.verdict} />
-                <span className="font-mono text-sm">{item.score}/100</span>
+              <span className={`px-4 py-2 text-[11px] font-medium uppercase tracking-wide ${BAND[item.category] ?? "bg-bone/10 text-bone"}`}>
+                {categoryLabel(item.category)}
+              </span>
+              <span className="flex flex-1 flex-col gap-2 p-4">
+                <span className="font-display text-lg font-semibold leading-snug">{item.title}</span>
+                {item.stack.length > 0 && <span className="text-xs text-bone-muted">{item.stack.join(" · ")}</span>}
+                <span className="mt-1 flex items-center gap-2">
+                  <VerdictBadge verdict={item.verdict} />
+                  <span className="font-mono text-sm">{item.score}/100</span>
+                </span>
+                <span className="text-xs italic text-bone-muted">Last commit {relativeDays(item.daysSinceLastPush)}</span>
+                <span className="mt-auto border-t border-bone-muted/15 pt-3 text-xs">
+                  <span className="block text-bone-muted">Asking price</span>
+                  <span className="text-amber">
+                    <span aria-hidden="true">🔒 </span>Sign up to see it
+                  </span>
+                </span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
+      <Link href="/marketplace" className="btn self-center rounded-md border border-bone-muted/40 px-6 py-2.5 text-sm font-medium hover:border-amber">
+        {`See all ${total} ${total === 1 ? "listing" : "listings"}`}
+      </Link>
     </section>
   );
 }
