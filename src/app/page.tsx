@@ -7,6 +7,7 @@ import { AudienceTabs } from "@/components/landing/audience-tabs";
 import { MarketPreview } from "@/components/landing/market-preview";
 import { PlatformStats } from "@/components/landing/platform-stats";
 import { ReportPreview } from "@/components/landing/report-preview";
+import { RunningPumpkins } from "@/components/landing/running-pumpkins";
 import { CardGridSkeleton } from "@/components/skeleton";
 import { getCurrentUser } from "@/lib/auth/session";
 import { clientIpHash, readVisitorId } from "@/lib/request";
@@ -66,7 +67,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_75%_20%,rgba(255,138,61,0.14),transparent_70%)]" />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pb-16 pt-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-16 lg:pt-20">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pb-44 pt-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-16 lg:pt-20">
           <div id="scan" className="flex scroll-mt-24 flex-col gap-6">
             <Suspense fallback={null}>
               <WelcomeBanner searchParams={searchParams} />
@@ -135,6 +136,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <ReportPreview />
           </div>
         </div>
+        <RunningPumpkins />
       </section>
 
       <Suspense fallback={null}>

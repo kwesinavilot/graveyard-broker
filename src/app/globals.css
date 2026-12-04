@@ -151,6 +151,39 @@ button:not(:disabled):active, .btn:not(:disabled):active { transform: translateY
   to { translate: 0 -18px; }
 }
 
+/* Running pumpkins on the landing hero (components/landing/running-pumpkins.tsx).
+ * Three nested layers: run (left-right), bounce (up-down), squash (land/stretch).
+ * Without motion they simply rest at their --x position. */
+.pumpkin-run {
+  left: var(--x);
+  animation: pumpkin-run var(--run) linear var(--delay) infinite;
+}
+.pumpkin-run[data-dir="left"] { animation-direction: reverse; }
+.pumpkin-run[data-dir="left"] .pumpkin-face { transform: scaleX(-1); }
+@keyframes pumpkin-run {
+  from { translate: calc(-1 * var(--x) - 120px) 0; }
+  to { translate: calc(100vw - var(--x) + 120px) 0; }
+}
+.pumpkin-bounce { animation: pumpkin-bounce var(--hop) cubic-bezier(0.33, 0, 0.67, 1) var(--delay) infinite; }
+@keyframes pumpkin-bounce {
+  0%, 100% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  50% { translate: 0 calc(-1 * var(--height)); animation-timing-function: cubic-bezier(0.65, 0, 0.8, 0.4); }
+}
+.pumpkin-squash { transform-origin: 50% 100%; animation: pumpkin-squash var(--hop) ease-in-out var(--delay) infinite; }
+@keyframes pumpkin-squash {
+  0%, 100% { scale: 1.18 0.82; }
+  12% { scale: 0.92 1.1; }
+  50% { scale: 1 1; rotate: var(--spin); }
+  88% { scale: 0.95 1.06; }
+}
+.pumpkin-shadow { animation: pumpkin-shadow var(--hop) ease-in-out var(--delay) infinite; }
+@keyframes pumpkin-shadow {
+  0%, 100% { scale: 1 1; opacity: 0.55; }
+  50% { scale: 0.45 0.6; opacity: 0.2; }
+}
+.pumpkin-glow { animation: pumpkin-glow 2.4s ease-in-out infinite alternate; }
+@keyframes pumpkin-glow { from { opacity: 0.75; } to { opacity: 1; } }
+
 /* Notices fade out (components/notice.tsx). */
 .notice { animation: notice-in 200ms ease-out both; transition: opacity 300ms, transform 300ms; }
 .notice-leaving { opacity: 0; transform: translateY(-4px); }

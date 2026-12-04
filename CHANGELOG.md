@@ -4,6 +4,14 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-05
+
+### Added
+- Running pumpkins on the landing page: five cartoon jack-o'-lanterns with glowing faces roll and bounce along the bottom of the hero, each at its own size, speed, hop height and direction, squashing as they land, with shadows that shrink as they jump. Three show on phones, five on larger screens. Pure CSS, decorative only (hidden from screen readers, not clickable, kept below the text). With reduced motion they rest in a row.
+
+### Notes
+- No migration. No new environment variables.
+
 ## [0.12.0] - 2026-12-05
 
 ### Changed
@@ -180,7 +188,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.9.0...v0.10.0
