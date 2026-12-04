@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { VerdictBadge } from "@/components/verdict-badge";
 import { categoryLabel } from "@/lib/categories";
 import { relativeDays } from "@/lib/format";
 import { marketplace } from "@/lib/marketplace";
@@ -57,9 +56,9 @@ export async function MarketPreview() {
               <span className="flex flex-1 flex-col gap-2 p-4">
                 <span className="font-display text-lg font-semibold leading-snug">{item.title}</span>
                 {item.stack.length > 0 && <span className="text-xs text-bone-muted">{item.stack.join(" · ")}</span>}
-                <span className="mt-1 flex items-center gap-2">
-                  <VerdictBadge verdict={item.verdict} />
-                  <span className="font-mono text-sm">{item.score}/100</span>
+                <span className="mt-1 text-sm">
+                  Readiness <span className="font-mono">{item.score}/100</span>
+                  {item.blockers > 0 && <span className="ml-2 text-xs text-red-300">⛔ {item.blockers} to fix</span>}
                 </span>
                 <span className="text-xs italic text-bone-muted">Last commit {relativeDays(item.daysSinceLastPush)}</span>
                 <span className="mt-auto border-t border-bone-muted/15 pt-3 text-xs">

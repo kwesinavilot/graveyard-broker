@@ -4,7 +4,6 @@ import { db } from "@/db";
 import { listings, repos, scans, users } from "@/db/schema";
 import { isCategoryId, type CategoryId } from "@/lib/categories";
 import type { StoredScan } from "@/lib/scan-service";
-import type { Verdict } from "@/lib/scanner/types";
 
 // Public marketplace of published listings. Anyone can browse; signed-out
 // visitors get a teaser. Hidden fields are never selected into the teaser
@@ -13,11 +12,9 @@ import type { Verdict } from "@/lib/scanner/types";
 export const MARKET_PAGE_SIZE = 24;
 export const MARKET_SORTS = ["newest", "score", "price-low", "price-high"] as const;
 export type MarketSort = (typeof MARKET_SORTS)[number];
-const VERDICTS: Verdict[] = ["revive", "sell", "archive"];
 
 export interface MarketQuery {
   q?: string;
-  verdict?: string;
   category?: string;
   sort?: string;
   page?: string;
@@ -29,7 +26,7 @@ export interface MarketTeaser {
   title: string;
   category: string;
   stack: string[];
-  verdict: Verdict;
+  // No verdict: revive/sell/archive is advice to the owner, not buyer info (v0.10.0).
   score: number;
   daysSinceLastPush: number;
   blockers: number;
@@ -52,7 +49,6 @@ export interface MarketResult<T> {
   page: number;
   pages: number;
   sort: MarketSort;
-  verdict: Verdict | null;
   category: CategoryId | null;
   q: string;
 }
@@ -63,20 +59,18 @@ function escapeLike(s: string): string {
 
 export function parseMarketQuery(raw: MarketQuery, signedIn: boolean) {
   const q = (raw.q ?? "").trim().slice(0, 80);
-  const verdict = VERDICTS.includes(raw.verdict as Verdict) ? (raw.verdict as Verdict) : null;
   const category = isCategoryId(raw.category) ? raw.category : null;
   let sort: MarketSort = MARKET_SORTS.includes(raw.sort as MarketSort) ? (raw.sort as MarketSort) : "newest";
   // Prices are members-only, so sorting by price is too.
   if (!signedIn && sort.startsWith("price")) sort = "newest";
   const page = Math.max(1, Math.min(1000, Number.parseInt(raw.page ?? "1", 10) || 1));
-  return { q, verdict, category, sort, page };
+  return { q, category, sort, page };
 }
 
 export async function marketplace(raw: MarketQuery, signedIn: boolean): Promise<MarketResult<MarketTeaser | MarketCard>> {
-  const { q, verdict, category, sort, page } = parseMarketQuery(raw, signedIn);
+  const { q, category, sort, page } = parseMarketQuery(raw, signedIn);
 
   const conds: SQL[] = [isNotNull(listings.publishedAt), isNull(listings.takenDownAt)];
-  if (verdict) conds.push(eq(scans.verdict, verdict));
   if (category) conds.push(eq(listings.category, category));
   if (q) {
     // Search only fields every visitor can already see.
@@ -111,7 +105,6 @@ export async function marketplace(raw: MarketQuery, signedIn: boolean): Promise<
       priceLow: listings.priceLow,
       priceHigh: listings.priceHigh,
       publishedAt: listings.publishedAt,
-      verdict: scans.verdict,
       score: scans.score,
       reportJson: scans.reportJson,
       repo: repos.fullName,
@@ -133,7 +126,6 @@ export async function marketplace(raw: MarketQuery, signedIn: boolean): Promise<
       title: r.title,
       category: r.category,
       stack: report.stack.slice(0, 4),
-      verdict: r.verdict,
       score: r.score,
       daysSinceLastPush: report.hygiene.daysSinceLastPush,
       blockers: report.findings.filter((f) => f.severity === "blocker").length,
@@ -152,7 +144,7 @@ export async function marketplace(raw: MarketQuery, signedIn: boolean): Promise<
     return card;
   });
 
-  return { items, total, page: current, pages, sort, verdict, category, q };
+  return { items, total, page: current, pages, sort, category, q };
 }
 
 export function isCard(x: MarketTeaser | MarketCard): x is MarketCard {

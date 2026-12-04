@@ -196,7 +196,7 @@ Added 1 Dec 2026.
 Added 2 Dec 2026.
 
 1. `/marketplace` SHALL list every published, not taken-down listing, newest first, 24 per page, with search over titles and stacks, a verdict filter and sorting by readiness score.
-2. Anyone SHALL see each listing's title, stack, verdict, readiness score, last-commit age and blocker count.
+2. Anyone SHALL see each listing's title, category, stack, readiness score, last-commit age and blocker count. The verdict is owner-only and SHALL NOT be shown or sent to buyers (changed in v0.10.0).
 3. The asking price, repo, seller, summary and the full listing page SHALL be shown only to signed-in users, and SHALL NOT be sent to signed-out browsers in any form (HTML, data payload or page metadata). Price sorting is members-only.
 4. Signed-out visitors SHALL see a prompt to create an account or sign in, which returns them to the listing.
 

@@ -121,7 +121,7 @@ async function SavedSearches({ userId }: { userId: string }) {
           {searches.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3">
               <Link
-                href={`/marketplace?${new URLSearchParams({ ...(s.q && { q: s.q }), ...(s.category && { category: s.category }), ...(s.verdict && { verdict: s.verdict }) }).toString()}`}
+                href={`/marketplace?${new URLSearchParams({ ...(s.q && { q: s.q }), ...(s.category && { category: s.category }) }).toString()}`}
                 className="hover:text-amber"
               >
                 {s.label}

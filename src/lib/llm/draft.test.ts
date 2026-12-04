@@ -67,6 +67,18 @@ describe("listing draft contract (FR-11, NFR-03)", () => {
     expect(draft.summary).toBe("");
   });
 
+  test("buyer-facing sentences that repeat the verdict are dropped (v0.10.0)", () => {
+    const { draft, dropped } = validateOutput(
+      output({ pitch: [s("The verdict is Sell.", "repo.stars"), s("Worth listing after 3 fixes.", "repo.stars"), s("It has 46 stars.", "repo.stars")] }),
+      report,
+    );
+    expect(dropped).toBe(2);
+    expect(draft.summary).toBe("It has 46 stars.");
+    // The owner-only verdict explanation may still talk about the verdict.
+    const owner = validateOutput(output({ verdictReason: s("Worth listing after 3 fixes: the key, the license and axios.", "finding.sec-1") }), report);
+    expect(owner.draft.verdictReason).toMatch(/Worth listing/);
+  });
+
   test("explanations for unknown findings are dropped", () => {
     const { draft } = validateOutput(output({ explanations: [{ findingId: "made-up", text: "x" }] }), report);
     expect(draft.explanations).toEqual({});

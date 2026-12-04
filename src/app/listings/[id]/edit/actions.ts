@@ -1,5 +1,6 @@
 "use server";
 
+import { withNotice } from "@/lib/notice";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAgreements } from "@/lib/agreements/require";
@@ -42,10 +43,10 @@ export async function saveListingAction(listingId: string, _prev: EditState, for
 export async function regenerateAction(listingId: string): Promise<void> {
   const user = await requireUser(`/listings/${listingId}/edit`);
   const rl = await rateLimit(`regen:${user.id}`, LIMITS.regeneratePerUser.limit, LIMITS.regeneratePerUser.window);
-  if (!rl.ok) redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent("Too many regenerations. Try again later.")}`);
+  if (!rl.ok) redirect(withNotice(`/listings/${listingId}/edit`, "Too many regenerations. Try again later.", "error"));
   const result: { error?: string; fallbackReason?: string | null } = await regenerateDraft(user.id, listingId);
   const notice = result.error ?? result.fallbackReason ?? "New draft generated.";
-  redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent(notice)}`);
+  redirect(withNotice(`/listings/${listingId}/edit`, notice, result.error ? "error" : "success"));
 }
 
 export async function publishAction(listingId: string, form: FormData): Promise<void> {
@@ -53,16 +54,16 @@ export async function publishAction(listingId: string, form: FormData): Promise<
   // FR-16: every box in the ownership notice must be confirmed.
   const confirmed = ["own", "employer", "license", "advice"].every((k) => form.get(k) === "on");
   if (!confirmed) {
-    redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent("Confirm every point in the ownership notice to publish.")}`);
+    redirect(withNotice(`/listings/${listingId}/edit`, "Confirm every point in the ownership notice to publish.", "error"));
   }
   const agreementError = await requireAgreements(user.id, ["seller-agreement", "mutual-nda", "terms-of-use"], form);
-  if (agreementError) redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent(agreementError)}`);
+  if (agreementError) redirect(withNotice(`/listings/${listingId}/edit`, agreementError, "error"));
   const ok = await publishListing(user.id, listingId);
-  redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent(ok ? "Published. Your listing page is live." : "This listing can't be published.")}`);
+  redirect(withNotice(`/listings/${listingId}/edit`, ok ? "Published. Your listing page is live." : "This listing can't be published.", ok ? "success" : "error"));
 }
 
 export async function unpublishAction(listingId: string): Promise<void> {
   const user = await requireUser(`/listings/${listingId}/edit`);
   await unpublishListing(user.id, listingId);
-  redirect(`/listings/${listingId}/edit?notice=${encodeURIComponent("Unpublished. The listing page is no longer public.")}`);
+  redirect(withNotice(`/listings/${listingId}/edit`, "Unpublished. The listing page is no longer public."));
 }
