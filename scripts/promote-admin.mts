@@ -2,14 +2,16 @@
 // admin from the app itself (email verification is off, so an email address
 // alone does not prove identity).
 //
-// Usage: DATABASE_URL=... npm run admin:promote -- you@example.com
+// Usage: npm run admin:promote -- you@example.com
+// Reads DATABASE_URL from .env.local. For production, point it at
+// Neon: DATABASE_URL="<Neon URL>" npm run admin:promote -- you@example.com
 import postgres from "postgres";
 
 const email = process.argv[2]?.trim().toLowerCase();
 const url = process.env.DATABASE_URL;
 
 if (!email || !url) {
-  console.error("Usage: DATABASE_URL=... npm run admin:promote -- <email>");
+  console.error("Usage: npm run admin:promote -- <email>  (DATABASE_URL comes from .env.local)");
   process.exit(1);
 }
 

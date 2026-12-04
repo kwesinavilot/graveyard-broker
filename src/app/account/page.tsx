@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { SubmitButton } from "@/components/submit-button";
+import { FormSkeleton, Reveal } from "@/components/skeleton";
 import { MotionToggle } from "@/components/motion-toggle";
 import { requireUser } from "@/lib/auth/session";
 import { emailConfigured } from "@/lib/email";
@@ -11,9 +12,9 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <h1 className="font-display text-3xl font-semibold">Account</h1>
-      <Suspense fallback={<p role="status" className="mt-6">Loading…</p>}>
+      <Reveal label="Loading" fallback={<div className="mt-6"><FormSkeleton fields={3} /></div>}>
         <Account searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
@@ -49,9 +50,9 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
           </p>
         )}
         <form action={setNotificationsAction.bind(null, !user.emailNotifications)} className="mt-3">
-          <button type="submit" role="switch" aria-checked={user.emailNotifications} className="rounded border border-bone-muted/30 px-3 py-2 text-sm">
+          <SubmitButton role="switch" aria-checked={user.emailNotifications} className="rounded border border-bone-muted/30 px-3 py-2 text-sm">
             Notification emails: {user.emailNotifications ? "On" : "Off"}
-          </button>
+          </SubmitButton>
         </form>
         {!emailConfigured() && <p className="mt-2 text-xs text-amber">Email isn&apos;t set up on this deployment yet, so nothing is sent.</p>}
       </section>
@@ -81,9 +82,9 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
             Type <span className="font-mono">{user.email}</span> to confirm
           </label>
           <input id="confirmEmail" name="confirmEmail" type="email" autoComplete="off" required className="rounded-md border border-bone-muted/40 bg-slate px-3 py-2 text-sm" />
-          <button type="submit" className="self-start rounded-md bg-red-400/20 px-4 py-2 text-sm font-medium text-red-200">
+          <SubmitButton pendingLabel="Deleting…" className="self-start rounded-md bg-red-400/20 px-4 py-2 text-sm font-medium text-red-200">
             Delete everything
-          </button>
+          </SubmitButton>
         </form>
       </section>
     </div>

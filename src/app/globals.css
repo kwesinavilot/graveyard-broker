@@ -80,22 +80,95 @@ body {
   100% { transform: translateY(0); opacity: 0.7; }
 }
 
+/* ---------------------------------------------------------------------------
+ * Loading and transitions
+ * ------------------------------------------------------------------------- */
+
+:root {
+  --duration-exit: 150ms;
+  --duration-enter: 210ms;
+  --duration-move: 400ms;
+}
+
+/* Skeleton shimmer. */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bone-muted) 10%, transparent) 0%,
+    color-mix(in srgb, var(--bone-muted) 22%, transparent) 50%,
+    color-mix(in srgb, var(--bone-muted) 10%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  min-height: 0.75rem;
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.spinner { animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Buttons and cards respond to hover and press. */
+button, .btn, a { transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms, transform 120ms; }
+button:not(:disabled):active, .btn:not(:disabled):active { transform: translateY(1px) scale(0.99); }
+.lift { transition: transform 200ms ease-out, border-color 200ms, box-shadow 200ms; }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--amber) 35%, transparent); }
+
+/* Pending link hints (useLinkStatus): a candle flicker. */
+.link-pending { opacity: 0; transform: scale(0.4); transition: opacity 150ms, transform 150ms; }
+.link-pending.is-pending { opacity: 1; transform: none; animation: flicker 700ms ease-in-out infinite alternate; transition-delay: 120ms; }
+@keyframes flicker { from { opacity: 0.35; } to { opacity: 1; } }
+.card-pending { position: absolute; inset: auto 0 0 0; height: 2px; overflow: hidden; opacity: 0; }
+.card-pending.is-pending { opacity: 1; background: linear-gradient(90deg, transparent, var(--amber), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: card-sweep 900ms ease-in-out infinite; }
+@keyframes card-sweep { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+/* Gated content: blurred placeholder text for signed-out visitors. */
+.gated { filter: blur(6px); user-select: none; }
+
+/* View transitions (React <ViewTransition>, see components/skeleton.tsx). */
+::view-transition-old(.slide-down) {
+  animation: var(--duration-exit) ease-out both vt-fade reverse, var(--duration-exit) ease-out both vt-slide-y reverse;
+}
+::view-transition-new(.slide-up) {
+  animation: var(--duration-enter) ease-in var(--duration-exit) both vt-fade, var(--duration-move) ease-in both vt-slide-y;
+}
+::view-transition-old(.page) { animation: var(--duration-exit) ease-out both vt-fade reverse; }
+::view-transition-new(.page) { animation: var(--duration-enter) ease-in var(--duration-exit) both vt-fade; }
+@keyframes vt-fade {
+  from { filter: blur(3px); opacity: 0; }
+  to { filter: blur(0); opacity: 1; }
+}
+@keyframes vt-slide-y {
+  from { transform: translateY(10px); }
+  to { transform: translateY(0); }
+}
+
 /* FR-20: reduced motion removes all animation. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
+  .lift:hover { transform: none; }
 }
 
 /* FR-20: the in-app "Reduce motion" setting (account page). */
 [data-motion="reduce"] *,
 [data-motion="reduce"] *::before,
-[data-motion="reduce"] *::after {
+[data-motion="reduce"] *::after,
+[data-motion="reduce"]::view-transition-group(*),
+[data-motion="reduce"]::view-transition-old(*),
+[data-motion="reduce"]::view-transition-new(*) {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
 }
+[data-motion="reduce"] .lift:hover { transform: none; }

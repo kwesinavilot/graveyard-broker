@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { BoardSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
-import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { trackerCards } from "@/lib/listings";
 import { Board, type Card } from "./board";
@@ -15,9 +15,9 @@ export default function TrackerPage() {
         One card per listing. Drag cards between columns or use each card&apos;s menu. Publishing moves a card to Listed and the
         first inquiry moves it to Inquiry; everything else is up to you.
       </p>
-      <Suspense fallback={<p role="status" className="mt-6">Loading your board…</p>}>
+      <Reveal label="Loading your board" fallback={<div className="mt-6"><BoardSkeleton /></div>}>
         <TrackerBoard />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }

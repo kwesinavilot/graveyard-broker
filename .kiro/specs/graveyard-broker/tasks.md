@@ -33,6 +33,9 @@ Status as of 30 Nov 2026. "Unit" = Vitest file. "E2E" = the HTTP end-to-end run 
 
 - [x] **FR-24 Email.** `lib/email.ts` (Resend), `email-templates.ts`, `notifications.ts`; `/forgot-password`, `/reset-password`, `/unsubscribe`, `POST /api/email/unsubscribe`; account toggle. Unit: `email.test.ts`. E2E against a fake Resend: verification, reset (once-only, revokes sessions, same response for unknown emails), inquiry and message emails, 15-minute throttle and reset on read, unsubscribe (page and one-click), admin report emails.
 
+- [x] **FR-25 Marketplace.** `lib/marketplace.ts`, `/marketplace`, teaser on `/l/[slug]` for signed-out visitors. Unit: `marketplace.test.ts`. E2E: listing, hidden fields absent from HTML and payload, teaser, search and wildcard escaping, member view and price sorting, takedowns.
+- [x] **FR-26 Loading and transitions.** `components/skeleton.tsx` (skeletons + `Reveal` view transition), `submit-button.tsx`, `nav-link.tsx`, motion CSS in `globals.css`. E2E: skeletons stream before content.
+
 ## Non-functional
 
 - [x] NFR-01 under 60 s: Express (216 files) under 1 s; Django (7,100) about 3 s; VS Code (21,900) 6 to 11 s, sampled.

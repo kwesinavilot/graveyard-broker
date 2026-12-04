@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -48,9 +49,9 @@ async function Body({ searchParams }: Pick<PageProps<"/unsubscribe">, "searchPar
   return (
     <form action={unsubscribeAction.bind(null, u, t)} className="flex flex-col gap-4 text-sm">
       <p>Stop emails about new inquiries, messages and reports? Account emails, like password resets, still arrive.</p>
-      <button type="submit" className="self-start rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
+      <SubmitButton pendingLabel="Saving…" className="self-start rounded-md bg-amber px-5 py-2.5 font-medium text-slate">
         Stop notification emails
-      </button>
+      </SubmitButton>
     </form>
   );
 }

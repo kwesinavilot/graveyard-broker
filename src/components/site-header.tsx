@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { unreadCountFor } from "@/lib/messaging";
+import { NavLink } from "./nav-link";
+import { Bone } from "./skeleton";
 import { SignOutButton } from "./sign-out-button";
 
 export function SiteHeader() {
@@ -11,7 +13,17 @@ export function SiteHeader() {
         <Link href="/" className="mr-auto font-display text-lg font-semibold">
           <span aria-hidden="true">🪦 </span>Graveyard Broker
         </Link>
-        <Suspense fallback={<span className="text-bone-muted">…</span>}>
+        {/* usePathname (active state) is request data, so it sits behind Suspense. */}
+        <Suspense
+          fallback={
+            <Link href="/marketplace" className="hover:text-amber">
+              Marketplace
+            </Link>
+          }
+        >
+          <NavLink href="/marketplace">Marketplace</NavLink>
+        </Suspense>
+        <Suspense fallback={<NavSkeleton />}>
           <UserNav />
         </Suspense>
       </nav>
@@ -24,12 +36,12 @@ async function UserNav() {
   if (!user) {
     return (
       <>
-        <Link href="/sample" className="hover:text-amber">
+        <NavLink href="/sample">
           Sample report
-        </Link>
-        <Link href="/sign-in" className="hover:text-amber">
+        </NavLink>
+        <NavLink href="/sign-in">
           Sign in
-        </Link>
+        </NavLink>
         <Link href="/sign-up" className="rounded-md bg-amber px-3 py-1.5 font-medium text-slate">
           Create account
         </Link>
@@ -39,13 +51,13 @@ async function UserNav() {
   const unread = await unreadCountFor(user.id);
   return (
     <>
-      <Link href="/graveyard" className="hover:text-amber">
-        Graveyard
-      </Link>
-      <Link href="/tracker" className="hover:text-amber">
+      <NavLink href="/graveyard">
+        My repos
+      </NavLink>
+      <NavLink href="/tracker">
         Tracker
-      </Link>
-      <Link href="/messages" className="hover:text-amber">
+      </NavLink>
+      <NavLink href="/messages">
         Messages
         {unread > 0 && (
           <span className="ml-1 rounded-full bg-amber px-1.5 text-xs font-semibold text-slate">
@@ -53,19 +65,29 @@ async function UserNav() {
             <span className="sr-only"> unread</span>
           </span>
         )}
-      </Link>
-      <Link href="/credits" className="hover:text-amber">
+      </NavLink>
+      <NavLink href="/credits">
         Scans left: {user.credits}
-      </Link>
+      </NavLink>
       {user.role === "admin" && (
-        <Link href="/admin" className="hover:text-amber">
+        <NavLink href="/admin">
           Admin
-        </Link>
+        </NavLink>
       )}
-      <Link href="/account" className="text-bone-muted hover:text-amber">
+      <NavLink href="/account" className="text-bone-muted">
         {user.name}
-      </Link>
+      </NavLink>
       <SignOutButton />
     </>
+  );
+}
+
+function NavSkeleton() {
+  return (
+    <span className="flex items-center gap-4" aria-hidden="true">
+      <Bone className="h-4 w-16" />
+      <Bone className="h-4 w-16" />
+      <Bone className="h-7 w-24 rounded-md" />
+    </span>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { ThreadSkeleton, Reveal } from "@/components/skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { getThread, listMessages } from "@/lib/messaging";
 import { ThreadView } from "./thread-view";
@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "Conversation · Graveyard Broker", r
 export default function ThreadPage({ params, searchParams }: PageProps<"/messages/[threadId]">) {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
-      <Suspense fallback={<p role="status">Loading the conversation…</p>}>
+      <Reveal label="Loading the conversation" fallback={<ThreadSkeleton />}>
         <Thread params={params} searchParams={searchParams} />
-      </Suspense>
+      </Reveal>
     </main>
   );
 }
