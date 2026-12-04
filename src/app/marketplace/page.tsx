@@ -1,3 +1,5 @@
+import { Bell, Lock, OctagonAlert } from "lucide-react";
+import { TombstoneIcon } from "@/components/decor";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Notice } from "@/components/notice";
@@ -113,7 +115,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
       {user && (
         <form action={saveSearchAction.bind(null, { q: res.q, category: res.category ?? "" })} className="-mt-4">
           <SubmitButton pendingLabel="Saving…" className="text-sm text-amber underline">
-            <span aria-hidden="true">🔔 </span>Email me when new projects match {res.q || res.category ? "this search" : "(all new listings)"}
+            <Bell aria-hidden="true" className="mr-1 inline h-4 w-4 -translate-y-px" />Email me when new projects match {res.q || res.category ? "this search" : "(all new listings)"}
           </SubmitButton>
         </form>
       )}
@@ -150,9 +152,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
                   href={member ? `/l/${item.slug}` : `/sign-up?next=${encodeURIComponent(`/l/${item.slug}`)}`}
                   className="lift relative flex h-full flex-col gap-3 overflow-hidden rounded-t-[4rem] border border-bone-muted/25 bg-slate-raised px-5 pb-6 pt-8 text-center hover:border-amber"
                 >
-                  <span aria-hidden="true" className="text-2xl">
-                    ✝
-                  </span>
+                  <TombstoneIcon className="h-7 w-7 text-bone-muted" />
                   <span className="text-[11px] uppercase tracking-wide text-amber">{categoryLabel(item.category)}</span>
                   <span className="font-display text-lg font-semibold">{item.title}</span>
                   {member ? (
@@ -179,7 +179,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
                   )}
                   {item.blockers > 0 && (
                     <span className="text-xs text-red-300">
-                      <span aria-hidden="true">⛔ </span>
+                      <OctagonAlert aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 -translate-y-px" />
                       {item.blockers} {item.blockers === 1 ? "blocker" : "blockers"} to fix
                     </span>
                   )}
@@ -198,7 +198,7 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
                           $0,000 to $0,000
                         </span>
                         <span className="mt-1 block text-xs text-amber">
-                          <span aria-hidden="true">🔒 </span>Sign up to see the price and details
+                          <Lock aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 -translate-y-px" />Sign up to see the price and details
                         </span>
                       </>
                     )}

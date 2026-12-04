@@ -1,3 +1,4 @@
+import { Lock, OctagonAlert } from "lucide-react";
 import Link from "next/link";
 import { categoryLabel } from "@/lib/categories";
 import { relativeDays } from "@/lib/format";
@@ -58,13 +59,13 @@ export async function MarketPreview() {
                 {item.stack.length > 0 && <span className="text-xs text-bone-muted">{item.stack.join(" · ")}</span>}
                 <span className="mt-1 text-sm">
                   Readiness <span className="font-mono">{item.score}/100</span>
-                  {item.blockers > 0 && <span className="ml-2 text-xs text-red-300">⛔ {item.blockers} to fix</span>}
+                  {item.blockers > 0 && <span className="ml-2 text-xs text-red-300"><OctagonAlert aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 -translate-y-px" />{item.blockers} to fix</span>}
                 </span>
                 <span className="text-xs italic text-bone-muted">Last commit {relativeDays(item.daysSinceLastPush)}</span>
                 <span className="mt-auto border-t border-bone-muted/15 pt-3 text-xs">
                   <span className="block text-bone-muted">Asking price</span>
                   <span className="text-amber">
-                    <span aria-hidden="true">🔒 </span>Sign up to see it
+                    <Lock aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 -translate-y-px" />Sign up to see it
                   </span>
                 </span>
               </span>

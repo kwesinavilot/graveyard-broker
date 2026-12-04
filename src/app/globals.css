@@ -5,14 +5,15 @@
  * Verdict colours never stand alone: every verdict also shows an icon and a word.
  */
 :root {
-  --slate: #14171c;
-  --slate-raised: #1d2128;
-  --bone: #ece6da;
-  --bone-muted: #b5ada0;
-  --amber: #f0a43a;
-  --revive: #5fbf7f;
-  --sell: #f0a43a;
-  --archive: #9aa4b2;
+  /* v0.11.0 refresh: cool near-black, crisp neutrals, one pumpkin accent. */
+  --slate: #0b0d12;
+  --slate-raised: #12151c;
+  --bone: #eceef2;
+  --bone-muted: #9ba3b4;
+  --amber: #ff8a3d;
+  --revive: #4ade80;
+  --sell: #ff8a3d;
+  --archive: #94a3b8;
 }
 
 @theme inline {
@@ -30,9 +31,28 @@
 }
 
 body {
-  background: var(--slate);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(255, 138, 61, 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 40%, rgba(99, 102, 241, 0.05), transparent 60%),
+    var(--slate);
+  background-attachment: fixed;
   color: var(--bone);
   font-family: var(--font-inter), system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Headings: tighter, slightly lighter display type reads modern, not bookish. */
+.font-display {
+  letter-spacing: -0.025em;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+h1.font-display, h2.font-display { text-wrap: balance; }
+
+/* Surfaces: hairline borders and a faint inner highlight instead of flat boxes. */
+.bg-slate-raised {
+  background-color: color-mix(in srgb, var(--slate-raised) 88%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
 }
 
 :focus-visible {
@@ -123,6 +143,13 @@ button:not(:disabled):active, .btn:not(:disabled):active { transform: translateY
 .card-pending { position: absolute; inset: auto 0 0 0; height: 2px; overflow: hidden; opacity: 0; }
 .card-pending.is-pending { opacity: 1; background: linear-gradient(90deg, transparent, var(--amber), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: card-sweep 900ms ease-in-out infinite; }
 @keyframes card-sweep { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+/* Background pumpkins drift slowly (components/decor.tsx). */
+.pumpkin-float { animation: pumpkin-float 14s ease-in-out infinite alternate; }
+@keyframes pumpkin-float {
+  from { translate: 0 0; }
+  to { translate: 0 -18px; }
+}
 
 /* Notices fade out (components/notice.tsx). */
 .notice { animation: notice-in 200ms ease-out both; transition: opacity 300ms, transform 300ms; }
