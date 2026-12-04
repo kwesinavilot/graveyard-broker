@@ -43,6 +43,10 @@ Status as of 30 Nov 2026. "Unit" = Vitest file. "E2E" = the HTTP end-to-end run 
 - [x] **FR-30 Agreements (0.6.0).** `lib/agreements/` (texts, versions, `requireAgreements`), `/legal/[doc]`, download route, `/account/agreements`. Unit: `agreements.test.ts`. E2E: onboarding, publish and access gates; acceptance records; downloads; 404s.
 - [x] **FR-31 Access requests (0.6.0).** `lib/access.ts`, tracker card section, listing page gate. E2E: auto and manual approval, decline, form replay by a declined buyer refused.
 
+- [x] **FR-32 Import (0.7.0).** `/import`, `listUserRepos` in `github/client.ts`. E2E: listing, scanned markers, invalid and unknown users.
+- [x] **FR-33 Saved searches (0.7.0).** `lib/saved-searches.ts`, `saved-search-match.ts`. Unit: matching. E2E: save, duplicates, alert only to matching users, no repeat alert, delete.
+- [x] **FR-34 Handover (0.7.0).** `lib/handover.ts`, tracker card. Unit: toggling. E2E: shown on Sold only, persists, owner only.
+
 ## Non-functional
 
 - [x] NFR-01 under 60 s: Express (216 files) under 1 s; Django (7,100) about 3 s; VS Code (21,900) 6 to 11 s, sampled.

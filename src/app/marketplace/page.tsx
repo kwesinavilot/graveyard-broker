@@ -6,7 +6,9 @@ import { VerdictBadge } from "@/components/verdict-badge";
 import { getCurrentUser } from "@/lib/auth/session";
 import { range, relativeDays } from "@/lib/format";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
+import { SubmitButton } from "@/components/submit-button";
 import { isCard, marketplace, type MarketQuery } from "@/lib/marketplace";
+import { saveSearchAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Marketplace · Graveyard Broker",
@@ -118,6 +120,18 @@ async function Market({ searchParams }: Pick<PageProps<"/marketplace">, "searchP
         </button>
       </form>
 
+      {typeof sp.notice === "string" && (
+        <p role="status" className="rounded border border-amber/40 bg-amber/10 p-3 text-sm">
+          {sp.notice.slice(0, 200)}
+        </p>
+      )}
+      {user && (
+        <form action={saveSearchAction.bind(null, { q: res.q, category: res.category ?? "", verdict: res.verdict ?? "" })} className="-mt-4">
+          <SubmitButton pendingLabel="Saving…" className="text-sm text-amber underline">
+            <span aria-hidden="true">🔔 </span>Email me when new projects match {res.q || res.category || res.verdict ? "this search" : "(all new listings)"}
+          </SubmitButton>
+        </form>
+      )}
       <p className="text-sm text-bone-muted" aria-live="polite">
         {res.total === 0 ? "No listings match." : `${res.total} ${res.total === 1 ? "listing" : "listings"}`}
         {(res.q || res.verdict || res.category) && (

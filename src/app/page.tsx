@@ -83,7 +83,11 @@ async function WelcomeBanner({ searchParams }: Pick<PageProps<"/">, "searchParam
   return (
     <p role="status" className="rounded-lg border border-amber/30 bg-amber/5 p-4 text-sm">
       <span className="font-medium">You&apos;re set up to sell.</span> Paste a public repo below. The scan shows what blocks a sale,
-      then you can draft and publish a listing.
+      then you can draft and publish a listing. Have several?{" "}
+      <Link href="/import" className="text-amber underline">
+        Import them from GitHub
+      </Link>
+      .
     </p>
   );
 }

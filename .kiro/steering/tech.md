@@ -62,6 +62,12 @@ Data access lives in `src/lib/*`; every function there takes the acting user's i
 - Server action files (`"use server"`) may export only async functions.
 - Tests: unit tests sit next to the code (`*.test.ts`). Pure modules are tested with the fixture in `src/lib/sample.ts`; model calls use `MockLanguageModelV4` from `ai/test`.
 
+## Versioning
+
+- Every user-facing change gets an entry in `CHANGELOG.md` (Keep a Changelog sections: Added, Changed, Fixed, Security, Notes). Notes list migrations and new environment variables.
+- Bump `package.json` `version` with semver (new features: minor; fixes: patch). Tag the merge commit on `main` as `vX.Y.Z`.
+- Agreement texts are versioned by content hash: add a new version in `src/lib/agreements/texts.ts`, never edit an old one.
+
 ## Commands
 
 - `npm run dev` / `npm run build` / `npm run lint` / `npm run typecheck` / `npm test`

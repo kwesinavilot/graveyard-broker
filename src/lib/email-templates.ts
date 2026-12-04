@@ -174,3 +174,13 @@ export function accessDecidedMessage(p: { to: string; userId: string; listingTit
     unsubscribe: unsubscribeUrl(p.userId),
   });
 }
+
+export function savedSearchAlertMessage(p: { to: string; userId: string; listingTitle: string; category: string; searches: string[]; slug: string }): EmailMessage {
+  return render(p.to, `New listing: ${p.listingTitle}`, {
+    heading: `${p.listingTitle} was just listed`,
+    paragraphs: [`Category: ${p.category}.`, `It matches your saved ${p.searches.length === 1 ? "search" : "searches"}: ${p.searches.join("; ")}.`],
+    action: { label: "See the listing", url: appUrl(`/l/${p.slug}`) },
+    footer: "You're getting this because you saved a marketplace search. Manage saved searches on your account page.",
+    unsubscribe: unsubscribeUrl(p.userId),
+  });
+}

@@ -241,6 +241,22 @@ Added 4 Dec 2026 (v0.6.0).
 2. Requests SHALL be approved automatically unless the seller turns that off for the listing; then the seller SHALL approve or decline. Both sides are emailed.
 3. Inquiries SHALL require approved access, checked on the server.
 
+### FR-32 Import from GitHub (S)
+
+Added 4 Dec 2026 (v0.7.0).
+
+1. `/import` SHALL list up to 100 public, owned repos for the signed-in user's GitHub account or a given username, using the server's read-only token only.
+2. The user SHALL select up to 10 and scan them in sequence through the normal scan endpoint (same credits, cache and rate limits), with per-repo progress; the batch stops when credits run out.
+
+### FR-33 Saved searches (S)
+
+1. Members SHALL save up to 10 marketplace searches (text, category, verdict).
+2. WHEN a listing is published for the first time THEN each user with a matching search (other than the seller, with notifications on) SHALL get one email.
+
+### FR-34 Handover checklist (C)
+
+1. Cards in Sold SHALL show an eight-step handover checklist with progress, visible only to the owner.
+
 ## Non-functional requirements
 
 - NFR-01: A scan of a repo under 500 files completes in under 60 seconds. Larger repos also complete inside 60 seconds, sampled if needed.

@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { requireUser } from "@/lib/auth/session";
 import { setEmailNotifications } from "@/lib/notifications";
+import { deleteSavedSearch } from "@/lib/saved-searches";
 
 // NFR-08 delete-my-data. Deleting the user cascades to sessions, accounts,
 // scans, listings, threads, messages, notes and credit events.
@@ -26,4 +27,10 @@ export async function setNotificationsAction(enabled: boolean): Promise<void> {
   const user = await requireUser("/account");
   await setEmailNotifications(user.id, enabled);
   redirect(`/account?notice=${enabled ? "notify-on" : "notify-off"}`);
+}
+
+export async function deleteSavedSearchAction(id: string): Promise<void> {
+  const user = await requireUser("/account");
+  await deleteSavedSearch(user.id, id);
+  redirect("/account?notice=search-deleted");
 }

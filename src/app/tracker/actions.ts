@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { decideAccess, setAutoApprove } from "@/lib/access";
 import { requireUser } from "@/lib/auth/session";
-import { addNote, deleteNote, PIPELINE, setListingStatus, type PipelineStatus } from "@/lib/listings";
+import { addNote, deleteNote, PIPELINE, setListingStatus, toggleHandoverItem, type PipelineStatus } from "@/lib/listings";
 
 export async function moveCardAction(listingId: string, status: string): Promise<{ ok: boolean }> {
   const user = await requireUser("/tracker");
@@ -44,5 +44,11 @@ export async function decideAccessAction(listingId: string, requestId: string, a
 export async function setAutoApproveAction(listingId: string, on: boolean): Promise<void> {
   const user = await requireUser(`/tracker/${listingId}`);
   await setAutoApprove(user.id, listingId, on);
+  revalidatePath(`/tracker/${listingId}`);
+}
+
+export async function toggleHandoverAction(listingId: string, item: string): Promise<void> {
+  const user = await requireUser(`/tracker/${listingId}`);
+  await toggleHandoverItem(user.id, listingId, item);
   revalidatePath(`/tracker/${listingId}`);
 }

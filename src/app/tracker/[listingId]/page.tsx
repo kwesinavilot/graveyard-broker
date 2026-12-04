@@ -8,7 +8,8 @@ import { money, range, shortDate } from "@/lib/format";
 import { getOwnedListing, listNotes, PIPELINE, PIPELINE_LABELS } from "@/lib/listings";
 import { threadsForListing } from "@/lib/messaging";
 import { accessRequestsForListing } from "@/lib/access";
-import { addNoteAction, decideAccessAction, deleteNoteAction, moveCardFormAction, setAutoApproveAction } from "../actions";
+import { HANDOVER_ITEMS } from "@/lib/handover";
+import { addNoteAction, decideAccessAction, deleteNoteAction, moveCardFormAction, setAutoApproveAction, toggleHandoverAction } from "../actions";
 
 export const metadata: Metadata = { title: "Tracker card · Graveyard Broker", robots: { index: false } };
 
@@ -67,6 +68,33 @@ async function CardDetail({ params }: Pick<PageProps<"/tracker/[listingId]">, "p
           </SubmitButton>
         </form>
       </header>
+
+      {listing.status === "sold" && (
+        <section aria-labelledby="handover-heading" className="rounded-lg border border-revive/30 bg-slate-raised p-5">
+          <h2 id="handover-heading" className="font-display text-xl font-semibold">
+            Handover checklist
+            <span className="ml-2 text-sm font-normal text-bone-muted">
+              {listing.handover.length} of {HANDOVER_ITEMS.length} done
+            </span>
+          </h2>
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
+            {HANDOVER_ITEMS.map((item) => {
+              const done = listing.handover.includes(item.id);
+              return (
+                <li key={item.id} className={done ? "fix-rise" : undefined}>
+                  <form action={toggleHandoverAction.bind(null, listingId, item.id)} className="flex items-start gap-2">
+                    <SubmitButton role="checkbox" aria-checked={done} className={`mt-0.5 h-5 w-5 shrink-0 rounded border text-xs ${done ? "border-revive bg-revive/20 text-revive" : "border-bone-muted/40"}`}>
+                      {done ? "✓" : ""}
+                      <span className="sr-only">{item.label}</span>
+                    </SubmitButton>
+                    <span className={done ? "text-bone-muted line-through" : ""}>{item.label}</span>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="access-heading">
         <h2 id="access-heading" className="font-display text-xl font-semibold">

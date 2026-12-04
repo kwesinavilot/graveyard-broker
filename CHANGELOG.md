@@ -4,6 +4,19 @@ All notable changes to Graveyard Broker. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+
+Ideas adopted from DataVendor (GitHub connector) and Acquire.com (saved searches, closing checklist).
+
+### Added
+- Import from GitHub at `/import`: list a user's public repos (yours automatically if you signed in with GitHub, or any username), filter them, hide forks, pick up to 10 and scan them one after another with live progress per repo. Repos already scanned show their verdict. Scans stop early if you run out of credits. Only public data is read; no extra GitHub permissions are requested.
+- Saved searches: on the marketplace, members can save the current search ("Email me when new projects match") and get one email when a matching project is first published. Up to 10 per person; manage them on the account page. Sellers aren't alerted about their own listings, and re-publishing doesn't alert again.
+- Handover checklist on tracker cards marked Sold: eight steps from agreeing terms in writing to unpublishing, with progress ("3 of 8 done").
+
+### Notes
+- Migration `0004`: `saved_searches` table; `listings.alerts_sent_at`, `listings.handover`.
+- No new environment variables. Saved-search emails need Resend (0.3.0) and respect each user's notification setting.
+
 ## [0.6.0] - 2026-12-04
 
 Ideas adopted from DataVendor (versioned agreements) and Acquire.com (NDA-gated access).
@@ -103,7 +116,8 @@ Pull request #1.
 - Accounts with Better Auth: email and password, GitHub and Google sign-in.
 - Kiro steering files and the requirements spec.
 
-[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kwesinavilot/graveyard-broker/compare/v0.3.0...v0.4.0

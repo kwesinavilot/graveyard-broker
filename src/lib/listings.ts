@@ -5,7 +5,9 @@ import { z } from "zod";
 import { db } from "@/db";
 import { accounts, listingNotes, listings, messages, repos, scans, threads, users } from "@/db/schema";
 import { isCategoryId } from "@/lib/categories";
+import { isHandoverId, toggleHandover } from "@/lib/handover";
 import { generateListingDraft } from "@/lib/llm/generate";
+import { alertSavedSearches } from "@/lib/saved-searches";
 import type { StoredScan } from "@/lib/scan-service";
 
 // Listings (FR-11, FR-12, FR-16) and the kanban tracker (FR-14).
@@ -144,6 +146,7 @@ export async function publishListing(userId: string, listingId: string) {
       status: owned.status === "drafted" ? "listed" : owned.status,
     })
     .where(eq(listings.id, listingId));
+  alertSavedSearches(listingId);
   return true;
 }
 
@@ -245,4 +248,11 @@ export async function isVerifiedGithubOwner(userId: string, githubOwnerId: strin
     .from(accounts)
     .where(and(eq(accounts.userId, userId), eq(accounts.providerId, "github"), eq(accounts.accountId, githubOwnerId)));
   return Boolean(row);
+}
+
+export async function toggleHandoverItem(userId: string, listingId: string, item: string): Promise<boolean> {
+  const owned = await ownedListing(userId, listingId);
+  if (!owned || !isHandoverId(item)) return false;
+  await db.update(listings).set({ handover: toggleHandover(owned.handover, item) }).where(eq(listings.id, listingId));
+  return true;
 }

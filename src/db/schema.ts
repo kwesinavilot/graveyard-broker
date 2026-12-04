@@ -252,6 +252,10 @@ export const listings = pgTable(
     status: pipelineStatusEnum("status").notNull().default("drafted"),
     // Approve buyers' access requests (NDA accepted) without asking the seller (v0.6.0).
     autoApprove: boolean("auto_approve").notNull().default(true),
+    // Saved-search alerts are sent once per listing (v0.7.0).
+    alertsSentAt: ts("alerts_sent_at"),
+    // Handover checklist items done after a sale (v0.7.0, ids in lib/handover.ts).
+    handover: text("handover").array().notNull().default([]),
     // 1 generation + up to 3 regenerations (FR-11).
     generations: integer("generations").notNull().default(0),
     draftSource: text("draft_source").notNull().default("template"),
@@ -422,4 +426,20 @@ export const accessRequests = pgTable(
     decidedAt: ts("decided_at"),
   },
   (t) => [uniqueIndex("access_requests_listing_buyer_uq").on(t.listingId, t.buyerId)],
+);
+
+// Buyers' saved marketplace searches with email alerts (v0.7.0).
+export const savedSearches = pgTable(
+  "saved_searches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    q: text("q").notNull().default(""),
+    category: text("category"),
+    verdict: verdictEnum("verdict"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("saved_searches_user_idx").on(t.userId)],
 );
